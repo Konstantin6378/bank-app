@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🆘 GitHub Community Support
+    url: https://github.com/orgs/community/discussions
+    about: Пожалуйста, задавайте и отвечайте на вопросы здесь.
+  - name: 📧 Email Support
+    url: mailto:support@yourdomain.com
+    about: Свяжитесь с нами по email для получения поддержки.
+  - name: 🔒 Security Issues
+    url: mailto:security@yourdomain.com
+    about: Сообщите о проблемах безопасности напрямую нашей команде.

@@ -1,0 +1,206 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  firstName     String?
+  lastName      String?
+  phoneNumber   String? @unique // Временно опциональное, потом сделаем обязательным
+  balance       Decimal  @default(0) @db.Decimal(10, 2)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  accounts      Account[]        // User can have multiple accounts
+  transactions  Transaction[]
+  cards         Card[]
+  savingsGoals  SavingsGoal[]
+  categories    Category[]      // User can have custom categories
+  notifications Notification[]
+}
+
+// Bank account model for user funds management
+model Account {
+  id            String   @id @default(uuid())
+  userId        String
+  accountNumber String   @unique // Unique account number for transfers
+  accountType   AccountType @default(CURRENT)
+  balance       Decimal  @default(0) @db.Decimal(10, 2)
+  reservedAmount Decimal  @default(0) @db.Decimal(10, 2) // Reserved for pending transactions
+  currency      String   @default("USD")
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User     @relation(fields: [userId], references: [id])
+  
+  // Transactions where this account is sender
+  sentTransactions Transaction[] @relation("SenderAccount")
+  
+  // Transactions where this account is receiver  
+  receivedTransactions Transaction[] @relation("ReceiverAccount")
+
+  @@index([userId])
+  @@index([accountNumber])
+  @@index([isActive])
+}
+
+model Transaction {
+  id          String             @id @default(uuid())
+  userId      String
+  type        TransactionType
+  amount      Decimal            @db.Decimal(10, 2)
+  description String?
+  categoryId  String?            // Optional category
+  currency    String             @default("USD")
+  status      TransactionStatus  @default(PENDING)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  // For transfers between users
+  senderAccountId String?
+  receiverAccountId String?
+  
+  user        User               @relation(fields: [userId], references: [id])
+  category    Category?          @relation(fields: [categoryId], references: [id])
+  senderAccount Account?         @relation("SenderAccount", fields: [senderAccountId], references: [id])
+  receiverAccount Account?       @relation("ReceiverAccount", fields: [receiverAccountId], references: [id])
+
+  @@index([userId])
+  @@index([categoryId])
+  @@index([senderAccountId])
+  @@index([receiverAccountId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Card {
+  id            String   @id @default(uuid())
+  userId        String
+  cardNumber    String   @unique
+  cvv           String
+  expiryDate    DateTime
+  cardType      CardType @default(VIRTUAL)
+  isVirtual     Boolean  @default(true)
+  name          String?  // For virtual cards
+  spendingLimit Decimal? @db.Decimal(10, 2) // For virtual cards
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model SavingsGoal {
+  id            String   @id @default(uuid())
+  userId        String
+  title         String
+  description   String?
+  targetAmount  Decimal  @db.Decimal(10, 2)
+  currentAmount Decimal  @default(0) @db.Decimal(10, 2)
+  currency      String   @default("USD")
+  deadline      DateTime?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+// New Category model for flexible expense analytics
+model Category {
+  id          String   @id @default(uuid())
+  userId      String?  // null for system categories
+  name        String
+  description String?
+  color       String   @default("#3B82F6") // Default blue color
+  icon        String?  // Icon identifier
+  isSystem   Boolean  @default(false) // System categories cannot be deleted
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User?         @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+
+  @@unique([userId, name]) // User can't have duplicate category names
+  @@index([userId])
+  @@index([isSystem])
+}
+
+// Notification system for real-time updates
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  priority  NotificationPriority @default(MEDIUM)
+  data      Json?           // Additional data for the notification
+  read      Boolean         @default(false)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  user      User            @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+enum TransactionType {
+  INCOME       // Money received
+  EXPENSE      // Money spent
+  TRANSFER     // Transfer between accounts/users
+  DEPOSIT      // Deposit to account
+  WITHDRAWAL   // Withdrawal from account
+}
+
+enum TransactionStatus {
+  PENDING      // Transaction is being processed
+  COMPLETED    // Transaction completed successfully
+  FAILED       // Transaction failed
+  CANCELLED    // Transaction was cancelled
+}
+
+enum CardType {
+  DEBIT
+  CREDIT
+  VIRTUAL
+}
+
+enum NotificationType {
+  TRANSACTION
+  BALANCE
+  CARD
+  SAVINGS_GOAL
+  SYSTEM
+  REMINDER
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum AccountType {
+  CURRENT      // Current account for daily transactions
+  SAVINGS      // Savings account
+  BUSINESS     // Business account
+}

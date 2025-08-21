@@ -1,0 +1,33 @@
+# These owners will be the default owners for everything in
+# the repo. Unless a later match takes precedence,
+# @your-username will be requested for review when someone
+# opens a pull request.
+
+* @your-username
+
+# Frontend specific files
+/frontend/ @your-username
+
+# Backend specific files
+/backend/ @your-username
+
+# Documentation
+*.md @your-username
+/docs/ @your-username
+
+# Configuration files
+*.yml @your-username
+*.yaml @your-username
+*.json @your-username
+*.js @your-username
+*.ts @your-username
+
+# GitHub specific files
+/.github/ @your-username
+
+# Docker files
+docker-compose.yml @your-username
+Dockerfile* @your-username
+
+# Prisma schema and migrations
+/backend/prisma/ @your-username
