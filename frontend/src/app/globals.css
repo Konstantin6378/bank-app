@@ -57,6 +57,16 @@
     @apply bg-background text-foreground;
   }
   
+  /* Custom breakpoint for extra small screens */
+  @media (min-width: 475px) {
+    .xs\:inline {
+      display: inline;
+    }
+    .xs\:hidden {
+      display: none;
+    }
+  }
+  
   /* Mobile-specific styles */
   @media (max-width: 640px) {
     html {
@@ -110,6 +120,16 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  
+  /* Мобильная навигация отключена */
+  @media (max-width: 640px) {
+    /* Базовые стили для мобильного header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
   }
 }
 

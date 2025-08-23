@@ -1,20 +1,27 @@
 'use client'
 
+import { Suspense } from 'react'
 import { AiAssistant } from '@/components/ai/ai-assistant'
-import { PageNavigation } from '@/components/layout/page-navigation'
+import { UniversalNavigation } from '@/components/layout/universal-navigation'
+import { AiAssistantSkeleton } from '@/components/ui/skeleton'
+
+// Компонент-обертка для AI Assistant с обработкой ошибок
+function AiAssistantWrapper() {
+  return (
+    <Suspense fallback={<AiAssistantSkeleton />}>
+      <AiAssistant />
+    </Suspense>
+  )
+}
 
 export default function AiAssistantPage() {
   return (
-    <div className="container mx-auto px-4 py-6 space-y-8">
-      <PageNavigation
-        title="AI Финансовый ассистент"
-        description="Получайте персональные финансовые советы, аналитику и прогнозы"
-        breadcrumbs={[
-          { label: 'AI Ассистент', href: '/ai-assistant' }
-        ]}
-      />
-      
-      <AiAssistant />
-    </div>
+    <UniversalNavigation 
+      currentPage="ai-assistant"
+      pageTitle="AI Финансовый ассистент"
+      pageDescription="Получайте персональные финансовые советы, аналитику и прогнозы"
+    >
+      <AiAssistantWrapper />
+    </UniversalNavigation>
   )
 }

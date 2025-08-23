@@ -1,4 +1,4 @@
-import { IsString, IsOptional, MinLength, IsEmail } from 'class-validator';
+import { IsString, IsOptional, MinLength, IsEmail, IsPhoneNumber } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
@@ -11,6 +11,15 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   lastName?: string;
+
+  @ApiProperty({ 
+    description: 'Номер телефона в формате +7XXXXXXXXXX', 
+    required: false,
+    example: '+79001234567'
+  })
+  @IsOptional()
+  @IsPhoneNumber('RU', { message: 'Номер телефона должен быть в российском формате (+7XXXXXXXXXX)' })
+  phoneNumber?: string;
 }
 
 export class ChangePasswordDto {

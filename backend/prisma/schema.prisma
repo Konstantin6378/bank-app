@@ -16,7 +16,7 @@ model User {
   password      String
   firstName     String?
   lastName      String?
-  phoneNumber   String? @unique // Временно опциональное, потом сделаем обязательным
+  phoneNumber   String @unique // Обязательный номер телефона
   balance       Decimal  @default(0) @db.Decimal(10, 2)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -95,6 +95,8 @@ model Card {
   isVirtual     Boolean  @default(true)
   name          String?  // For virtual cards
   spendingLimit Decimal? @db.Decimal(10, 2) // For virtual cards
+  cardStyle     String?  // Card visual style (CLASSIC, PREMIUM, NATURE, COSMIC, MINIMAL)
+  balance       Decimal? @db.Decimal(10, 2) // Card balance
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

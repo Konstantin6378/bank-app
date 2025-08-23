@@ -108,6 +108,27 @@ export class AccountsController {
     return this.accountsService.searchAccountsByPhone(phoneNumber);
   }
 
+  @Get('total-balance')
+  @ApiOperation({ summary: 'Get total balance of all user accounts' })
+  @ApiResponse({
+    status: 200,
+    description: 'Total balance and accounts information',
+    schema: {
+      type: 'object',
+      properties: {
+        totalBalance: { type: 'number' },
+        currency: { type: 'string' },
+        accounts: {
+          type: 'array',
+          items: { type: 'object' }
+        }
+      }
+    }
+  })
+  async getTotalBalance(@Request() req) {
+    return this.accountsService.getTotalBalance(req.user.id);
+  }
+
   @Get('number/:accountNumber')
   @ApiOperation({ summary: 'Get account by account number' })
   @ApiResponse({

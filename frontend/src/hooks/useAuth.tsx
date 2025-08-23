@@ -1,15 +1,16 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect } from 'react'
-import { User, AuthResponse } from '@/types'
-import { authAPI } from '@/lib/api'
+import { User, AuthResponse, AccountType } from '@/types'
+import { authAPI, accountsAPI } from '@/lib/api'
 import { useRouter } from 'next/navigation'
 
 interface AuthContextType {
   user: User | null
   isLoading: boolean
+  isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string, phoneNumber?: string, firstName?: string, lastName?: string) => Promise<void>
+  register: (email: string, password: string, phoneNumber: string, firstName?: string, lastName?: string) => Promise<void>
   logout: () => void
   updateUser: (userData: Partial<User>) => void
 }
@@ -26,9 +27,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = localStorage.getItem('accessToken')
     const userData = localStorage.getItem('user')
     
+    console.log('🔐 AuthProvider useEffect:')
+    console.log('  - Token exists:', !!token)
+    console.log('  - User data exists:', !!userData)
+    console.log('  - Token preview:', token ? `${token.substring(0, 20)}...` : 'none')
+    
     if (token && userData) {
       try {
-        setUser(JSON.parse(userData))
+        const parsedUser = JSON.parse(userData)
+        console.log('  - User parsed successfully:', parsedUser.email)
+        setUser(parsedUser)
       } catch (error) {
         console.error('Error parsing user data:', error)
         localStorage.removeItem('accessToken')
@@ -36,6 +44,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Redirect to home if user data is corrupted
         router.push('/')
       }
+    } else {
+      console.log('  - No auth data found, user not logged in')
     }
     
     setIsLoading(false)
@@ -43,32 +53,89 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
+      console.log('🔐 Login attempt for:', email)
       const response: AuthResponse = await authAPI.login({ email, password })
+      
+      console.log('🔐 Login successful:')
+      console.log('  - Access token received:', !!response.access_token)
+      console.log('  - User data received:', !!response.user)
       
       localStorage.setItem('accessToken', response.access_token)
       localStorage.setItem('user', JSON.stringify(response.user))
       
       setUser(response.user)
-    } catch (error) {
+      console.log('  - Auth data saved to localStorage')
+      
+    } catch (error: any) {
       console.error('Login error:', error)
-      throw error
+      
+      // Логируем детали ошибки для отладки
+      if (error.response) {
+        console.error('  - Status:', error.response.status)
+        console.error('  - Data:', error.response.data)
+        console.error('  - Headers:', error.response.headers)
+        
+        // Возвращаем детали ошибки для обработки в форме
+        throw {
+          status: error.response.status,
+          message: error.response.data?.message || 'Ошибка входа',
+          data: error.response.data
+        }
+      } else if (error.request) {
+        console.error('  - Request made but no response received')
+        throw { message: 'Сервер не отвечает. Проверьте подключение к интернету.' }
+      } else {
+        console.error('  - Error setting up request:', error.message)
+        throw { message: 'Ошибка при отправке запроса.' }
+      }
     }
   }
 
-  const register = async (email: string, password: string, phoneNumber?: string, firstName?: string, lastName?: string) => {
+  const register = async (email: string, password: string, phoneNumber: string, firstName?: string, lastName?: string) => {
     try {
+      console.log('🔐 Registration attempt for:', email)
+      
+      // 1. Регистрируем пользователя
       const response: AuthResponse = await authAPI.register({ 
         email, 
         password, 
-        ...(phoneNumber && { phoneNumber }),
+        phoneNumber,
         firstName, 
         lastName
       })
       
+      console.log('🔐 Registration successful:')
+      console.log('  - Access token received:', !!response.access_token)
+      console.log('  - User data received:', !!response.user)
+      
+      // Сохраняем токен и данные пользователя
       localStorage.setItem('accessToken', response.access_token)
       localStorage.setItem('user', JSON.stringify(response.user))
       
       setUser(response.user)
+      
+      // 2. Автоматически создаем банковский счет для нового пользователя
+      try {
+        console.log('🏦 Creating default bank account for new user')
+        const accountResponse = await accountsAPI.create({
+          accountType: AccountType.CURRENT,
+          currency: 'USD',
+          initialBalance: 0
+        })
+        
+        console.log('🏦 Default account created successfully:', accountResponse)
+        
+        // Обновляем пользователя с информацией о счете
+        const updatedUser = { ...response.user, hasAccount: true }
+        setUser(updatedUser)
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+        
+      } catch (accountError) {
+        console.error('🏦 Failed to create default account:', accountError)
+        // Не прерываем регистрацию, если не удалось создать счет
+        // Пользователь сможет создать его позже вручную
+      }
+      
     } catch (error) {
       console.error('Register error:', error)
       throw error
@@ -94,6 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value: AuthContextType = {
     user,
     isLoading,
+    isAuthenticated: !!user,
     login,
     register,
     logout,

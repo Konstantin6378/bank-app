@@ -1,0 +1,32 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="128" fill="#1f2937"/>
+  
+  <!-- Банковское здание -->
+  <rect x="128" y="256" width="256" height="192" fill="#60a5fa"/>
+  <rect x="144" y="272" width="32" height="32" fill="#1f2937"/>
+  <rect x="192" y="272" width="32" height="32" fill="#1f2937"/>
+  <rect x="240" y="272" width="32" height="32" fill="#1f2937"/>
+  <rect x="288" y="272" width="32" height="32" fill="#1f2937"/>
+  <rect x="336" y="272" width="32" height="32" fill="#1f2937"/>
+  
+  <!-- Крыша -->
+  <path d="M128 256 L256 128 L384 256 Z" fill="#3b82f6"/>
+  
+  <!-- Дверь -->
+  <rect x="240" y="320" width="32" height="128" fill="#1f2937"/>
+  <circle cx="256" cy="384" r="4" fill="#60a5fa"/>
+  
+  <!-- AI символ -->
+  <circle cx="256" cy="96" r="24" fill="#10b981"/>
+  <text x="256" y="104" text-anchor="middle" fill="white" font-family="Arial" font-size="20" font-weight="bold">AI</text>
+  
+  <!-- Деньги символ -->
+  <circle cx="96" cy="128" r="16" fill="#f59e0b"/>
+  <text x="96" y="134" text-anchor="middle" fill="white" font-family="Arial" font-size="12" font-weight="bold">₽</text>
+  
+  <circle cx="416" cy="128" r="16" fill="#f59e0b"/>
+  <text x="416" y="134" text-anchor="middle" fill="white" font-family="Arial" font-size="12" font-weight="bold">₽</text>
+</svg>
+
+
+

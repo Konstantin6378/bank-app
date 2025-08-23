@@ -9,10 +9,10 @@ import {
   Brain, 
   Tags, 
   Bell, 
-  User, 
   Wallet,
   TrendingUp,
-  History
+  History,
+  Smartphone
 } from 'lucide-react'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useTranslation } from '@/locales'
@@ -83,12 +83,12 @@ const navigationItems = [
     color: 'from-red-500 to-red-600'
   },
   {
-    id: 'profile',
-    title: 'Профиль',
-    description: 'Управляйте личными данными и настройками',
-    icon: User,
-    href: '/profile',
-    color: 'from-gray-500 to-gray-600'
+    id: 'pwa',
+    title: 'PWA',
+    description: 'Установите приложение на устройство для быстрого доступа',
+    icon: Smartphone,
+    href: '/pwa',
+    color: 'from-cyan-500 to-cyan-600'
   }
 ]
 

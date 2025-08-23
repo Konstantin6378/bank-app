@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест аутентификации</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Тест аутентификации для диагностики перевода</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Инструкции:</h3>
+        <ol>
+            <li>Откройте консоль браузера (F12 → Console)</li>
+            <li>Нажмите кнопку "Проверить localStorage"</li>
+            <li>Нажмите кнопку "Проверить API с токеном"</li>
+            <li>Посмотрите результаты в консоли</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🔍 Проверка localStorage</h3>
+        <button onclick="checkLocalStorage()">Проверить localStorage</button>
+        <div id="localStorageResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🌐 Проверка API</h3>
+        <button onclick="testAPIWithToken()">Проверить API с токеном</button>
+        <div id="apiResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📱 Тест перевода</h3>
+        <button onclick="testTransfer()">Тест перевода</button>
+        <div id="transferResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://192.168.2.4:4000';
+
+        function checkLocalStorage() {
+            console.log('🔍 === CHECKING LOCALSTORAGE ===');
+            
+            const token = localStorage.getItem('accessToken');
+            const user = localStorage.getItem('user');
+            
+            console.log('Token exists:', !!token);
+            console.log('User exists:', !!user);
+            
+            if (token) {
+                console.log('Token preview:', `${token.substring(0, 20)}...`);
+                console.log('Token length:', token.length);
+            }
+            
+            if (user) {
+                try {
+                    const userData = JSON.parse(user);
+                    console.log('User data:', userData);
+                } catch (e) {
+                    console.error('Error parsing user data:', e);
+                }
+            }
+            
+            const resultDiv = document.getElementById('localStorageResult');
+            if (token && user) {
+                resultDiv.innerHTML = '<div class="success">✅ Токен и данные пользователя найдены</div>';
+            } else {
+                resultDiv.innerHTML = '<div class="error">❌ Токен или данные пользователя отсутствуют</div>';
+            }
+            
+            console.log('🔍 === LOCALSTORAGE CHECK COMPLETED ===');
+        }
+
+        async function testAPIWithToken() {
+            console.log('🌐 === TESTING API WITH TOKEN ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                console.error('❌ No token found in localStorage');
+                document.getElementById('apiResult').innerHTML = '<div class="error">❌ Токен не найден</div>';
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                // Тест поиска по телефону
+                console.log('📱 Testing phone search...');
+                const response = await fetch(`${API_BASE_URL}/accounts/search/phone/9991234567`, { headers });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Success response:', data);
+                    document.getElementById('apiResult').innerHTML = '<div class="success">✅ API работает с токеном</div>';
+                } else {
+                    const errorText = await response.text();
+                    console.log('Error response:', errorText);
+                    document.getElementById('apiResult').innerHTML = `<div class="error">❌ API error: ${response.status} - ${errorText}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ API test failed:', error);
+                document.getElementById('apiResult').innerHTML = `<div class="error">❌ API test failed: ${error.message}</div>`;
+            }
+            
+            console.log('🌐 === API TEST COMPLETED ===');
+        }
+
+        async function testTransfer() {
+            console.log('🔄 === TESTING TRANSFER ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                console.error('❌ No token found in localStorage');
+                document.getElementById('transferResult').innerHTML = '<div class="error">❌ Токен не найден</div>';
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                // Шаг 1: Поиск получателя
+                console.log('🔍 Step 1: Searching for recipient...');
+                const searchResponse = await fetch(`${API_BASE_URL}/accounts/search/phone/9991234567`, { headers });
+                
+                if (!searchResponse.ok) {
+                    throw new Error(`Search failed: ${searchResponse.status}`);
+                }
+                
+                const recipientAccounts = await searchResponse.json();
+                console.log('Recipient accounts found:', recipientAccounts);
+                
+                if (!recipientAccounts || recipientAccounts.length === 0) {
+                    throw new Error('No recipient accounts found');
+                }
+                
+                // Шаг 2: Получение счетов отправителя
+                console.log('🔍 Step 2: Getting sender accounts...');
+                const accountsResponse = await fetch(`${API_BASE_URL}/accounts`, { headers });
+                
+                if (!accountsResponse.ok) {
+                    throw new Error(`Get accounts failed: ${accountsResponse.status}`);
+                }
+                
+                const myAccounts = await accountsResponse.json();
+                console.log('My accounts:', myAccounts);
+                
+                if (!myAccounts || myAccounts.length === 0) {
+                    throw new Error('No sender accounts found');
+                }
+                
+                // Шаг 3: Попытка перевода
+                console.log('🔍 Step 3: Attempting transfer...');
+                const transferData = {
+                    senderAccountId: myAccounts[0].id,
+                    receiverAccountNumber: recipientAccounts[0].accountNumber,
+                    amount: 100,
+                    description: 'Test transfer'
+                };
+                
+                console.log('Transfer data:', transferData);
+                
+                const transferResponse = await fetch(`${API_BASE_URL}/transactions/transfer`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(transferData)
+                });
+                
+                console.log('Transfer response status:', transferResponse.status);
+                
+                if (transferResponse.ok) {
+                    const result = await transferResponse.json();
+                    console.log('Transfer successful:', result);
+                    document.getElementById('transferResult').innerHTML = '<div class="success">✅ Тест перевода успешен!</div>';
+                } else {
+                    const errorText = await transferResponse.text();
+                    console.log('Transfer failed:', errorText);
+                    document.getElementById('transferResult').innerHTML = `<div class="error">❌ Перевод не удался: ${transferResponse.status} - ${errorText}</div>`;
+                }
+                
+            } catch (error) {
+                console.error('❌ Transfer test failed:', error);
+                document.getElementById('transferResult').innerHTML = `<div class="error">❌ Тест перевода не удался: ${error.message}</div>`;
+            }
+            
+            console.log('🔄 === TRANSFER TEST COMPLETED ===');
+        }
+
+        // Автоматическая проверка при загрузке
+        window.addEventListener('load', () => {
+            console.log('🚀 Auth test page loaded');
+            checkLocalStorage();
+        });
+    </script>
+</body>
+</html>
+

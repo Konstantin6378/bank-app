@@ -6,6 +6,7 @@ export interface User {
   lastName?: string
   phoneNumber?: string
   balance: number
+  totalBalance?: number // Общий баланс всех счетов
   createdAt: string
   updatedAt: string
 }
@@ -72,6 +73,8 @@ export interface Card {
   isVirtual: boolean
   name?: string
   spendingLimit?: number
+  cardStyle?: CardStyle
+  balance?: number
   isActive: boolean
   createdAt: string
   updatedAt: string
@@ -97,7 +100,7 @@ export interface LoginRequest {
 export interface RegisterRequest {
   email: string
   password: string
-  phoneNumber?: string
+  phoneNumber: string
   firstName?: string
   lastName?: string
 }
@@ -115,6 +118,15 @@ export interface CreateCardRequest {
   cardType: CardType
   name?: string
   spendingLimit?: number
+  cardStyle?: CardStyle
+}
+
+export enum CardStyle {
+  MINIMAL = 'MINIMAL',
+  PREMIUM = 'PREMIUM',
+  NATURE = 'NATURE',
+  GAMER = 'GAMER',
+  AI = 'AI'
 }
 
 // Currency conversion types
@@ -197,15 +209,24 @@ export interface SpendingInsight {
   change: number
   changePercentage: number
   trend: 'increasing' | 'decreasing' | 'stable'
+  avgAmount?: number
+  volatility?: number
+  spendingPattern?: string
+  seasonalFactor?: number
+  riskLevel?: 'low' | 'medium' | 'high'
+  recommendations?: string[]
 }
 
 export interface FinancialAdvice {
-  type: 'spending' | 'saving' | 'investment' | 'general'
+  type: 'spending' | 'saving' | 'investment' | 'general' | 'planning' | 'seasonal' | 'emergency'
   title: string
   description: string
   priority: 'high' | 'medium' | 'low'
   actionable: boolean
   action?: string
+  impact?: 'high' | 'medium' | 'low'
+  timeframe?: 'immediate' | 'short' | 'medium' | 'long'
+  category?: string
 }
 
 export interface SpendingForecast {

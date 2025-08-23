@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { ChevronLeft, Home, ChevronRight } from 'lucide-react'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useTranslation } from '@/locales'
+import { InstallPrompt } from '../pwa/install-prompt'
 
 interface BreadcrumbItem {
   label: string
@@ -76,6 +77,9 @@ export function PageNavigation({
           </p>
         )}
       </div>
+      
+      {/* PWA Install Prompt */}
+      <InstallPrompt />
     </div>
   )
 }

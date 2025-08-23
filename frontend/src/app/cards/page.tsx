@@ -1,20 +1,16 @@
 'use client'
 
 import { CardsManager } from '@/components/cards/cards-manager'
-import { PageNavigation } from '@/components/layout/page-navigation'
+import { UniversalNavigation } from '@/components/layout/universal-navigation'
 
 export default function CardsPage() {
   return (
-    <div className="container mx-auto px-4 py-6 space-y-8">
-      <PageNavigation
-        title="Виртуальные карты"
-        description="Создавайте и управляйте виртуальными картами для безопасных онлайн-покупок"
-        breadcrumbs={[
-          { label: 'Карты', href: '/cards' }
-        ]}
-      />
-      
+    <UniversalNavigation 
+      currentPage="cards"
+      pageTitle="Виртуальные карты"
+      pageDescription="Создавайте и управляйте виртуальными картами для безопасных онлайн-покупок"
+    >
       <CardsManager />
-    </div>
+    </UniversalNavigation>
   )
 }

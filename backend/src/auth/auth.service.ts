@@ -23,14 +23,12 @@ export class AuthService {
       throw new ConflictException('User with this email already exists');
     }
 
-    // Check if phone number is provided and unique
-    if (phoneNumber) {
-      const existingUserWithPhone = await this.prisma.user.findFirst({
-        where: { phoneNumber },
-      });
-      if (existingUserWithPhone) {
-        throw new ConflictException('User with this phone number already exists');
-      }
+    // Check if phone number is unique
+    const existingUserWithPhone = await this.prisma.user.findFirst({
+      where: { phoneNumber },
+    });
+    if (existingUserWithPhone) {
+      throw new ConflictException('User with this phone number already exists');
     }
 
     // Hash password

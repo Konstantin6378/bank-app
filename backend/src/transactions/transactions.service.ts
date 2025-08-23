@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto, TransactionResponseDto, LocalTransactionType } from './dto/transaction.dto';
-import { CreateTransferDto, TransferResponseDto } from './dto/transaction.dto';
+import { CreateTransferDto, TransferResponseDto } from './dto/transfer.dto';
 
 @Injectable()
 export class TransactionsService {

@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAccountDto, UpdateAccountDto, AccountResponseDto, AccountType } from './dto/account.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class AccountsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   async createAccount(userId: string, createAccountDto: CreateAccountDto): Promise<AccountResponseDto> {
     // Check if user already has an account of this type
@@ -38,6 +42,7 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
@@ -59,6 +64,7 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
@@ -84,6 +90,7 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
@@ -109,6 +116,7 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
@@ -144,6 +152,7 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
@@ -206,6 +215,8 @@ export class AccountsService {
     amount: number,
     description?: string,
   ): Promise<{ message: string; transactionId: string }> {
+    console.log(`Transfer attempt: ${senderAccountId} -> ${receiverAccountId}, amount: ${amount}`)
+    
     if (senderAccountId === receiverAccountId) {
       throw new BadRequestException('Cannot transfer to the same account');
     }
@@ -268,6 +279,32 @@ export class AccountsService {
       return transaction;
     });
 
+    // Отправляем уведомления о переводе
+    try {
+      // Уведомление получателю
+      await this.notificationsService.notifyTransferReceived(
+        receiverAccount.userId,
+        amount,
+        receiverAccount.currency,
+        senderAccount.user.firstName || senderAccount.user.email,
+        result.id,
+      );
+
+      // Уведомление отправителю
+      await this.notificationsService.notifyTransferSent(
+        senderAccount.userId,
+        amount,
+        senderAccount.currency,
+        receiverAccount.user.firstName || receiverAccount.user.email,
+        result.id,
+      );
+    } catch (notificationError) {
+      console.error('Failed to send transfer notifications:', notificationError);
+      // Не прерываем перевод, если уведомления не удалось отправить
+    }
+
+    console.log(`Transfer completed: ${result.id}, amount: ${amount}`)
+    
     return {
       message: 'Transfer completed successfully',
       transactionId: result.id,
@@ -293,6 +330,7 @@ export class AccountsService {
                 email: true,
                 firstName: true,
                 lastName: true,
+                phoneNumber: true,
               },
             },
           },
@@ -305,6 +343,7 @@ export class AccountsService {
                 email: true,
                 firstName: true,
                 lastName: true,
+                phoneNumber: true,
               },
             },
           },
@@ -346,6 +385,7 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
@@ -355,12 +395,39 @@ export class AccountsService {
   }
 
   async searchAccountsByPhone(phoneNumber: string): Promise<AccountResponseDto[]> {
+    console.log('🔍 Searching accounts by phone:', phoneNumber)
+    
+    // Очищаем номер телефона от лишних символов
+    const cleanPhoneNumber = phoneNumber.replace(/[^\d+]/g, '')
+    console.log('🔍 Clean phone number:', cleanPhoneNumber)
+    
+    // Попробуем разные варианты номера телефона
+    const phoneVariants = [
+      phoneNumber,           // Оригинальный номер
+      cleanPhoneNumber,      // Очищенный номер
+      `+7${phoneNumber}`,    // С префиксом +7
+      `+${phoneNumber}`,     // С префиксом +
+      phoneNumber.replace(/^\+7/, ''), // Без +7
+      phoneNumber.replace(/^\+/, ''),  // Без +
+    ]
+    
+    console.log('🔍 Phone variants to try:', phoneVariants)
+    
+    // Сначала проверим, какие номера есть в базе
+    const allUsers = await this.prisma.user.findMany({
+      select: {
+        id: true,
+        email: true,
+        phoneNumber: true,
+      },
+    });
+    console.log('🔍 All users with phone numbers:', allUsers.filter(u => u.phoneNumber))
+    
     const accounts = await this.prisma.account.findMany({
       where: {
         user: {
           phoneNumber: {
-            contains: phoneNumber,
-            mode: 'insensitive',
+            in: phoneVariants,
           },
         },
         isActive: true,
@@ -372,12 +439,43 @@ export class AccountsService {
             email: true,
             firstName: true,
             lastName: true,
+            phoneNumber: true,
           },
         },
       },
     });
 
+    console.log('🔍 Found accounts:', accounts)
     return accounts.map(account => this.formatAccountResponse(account));
+  }
+
+  async getTotalBalance(userId: string): Promise<{ totalBalance: number; currency: string; accounts: AccountResponseDto[] }> {
+    const accounts = await this.prisma.account.findMany({
+      where: {
+        userId,
+        isActive: true,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            phoneNumber: true,
+          },
+        },
+      },
+    });
+
+    const totalBalance = accounts.reduce((sum, account) => sum + Number(account.balance), 0);
+    const currency = accounts.length > 0 ? accounts[0].currency : 'USD';
+
+    return {
+      totalBalance,
+      currency,
+      accounts: accounts.map(account => this.formatAccountResponse(account))
+    };
   }
 
   private async generateUniqueAccountNumber(): Promise<string> {
@@ -415,6 +513,7 @@ export class AccountsService {
         email: account.user.email,
         firstName: account.user.firstName,
         lastName: account.user.lastName,
+        phoneNumber: account.user.phoneNumber,
       },
     };
   }

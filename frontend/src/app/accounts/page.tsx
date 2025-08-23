@@ -2,19 +2,15 @@
 
 import { AccountsManager } from '@/components/accounts/accounts-manager'
 import { UserTransfer } from '@/components/transfers/user-transfer'
-import { PageNavigation } from '@/components/layout/page-navigation'
+import { UniversalNavigation } from '@/components/layout/universal-navigation'
 
 export default function AccountsPage() {
   return (
-    <div className="container mx-auto px-4 py-6 space-y-8">
-      <PageNavigation
-        title="Управление счетами"
-        description="Создавайте счета, управляйте переводами и отслеживайте балансы"
-        breadcrumbs={[
-          { label: 'Счета', href: '/accounts' }
-        ]}
-      />
-      
+    <UniversalNavigation 
+      currentPage="accounts" 
+      pageTitle="Управление счетами"
+      pageDescription="Создавайте счета, управляйте переводами и отслеживайте балансы"
+    >
       <div className="grid gap-8">
         {/* Счета */}
         <div>
@@ -26,6 +22,6 @@ export default function AccountsPage() {
           <UserTransfer />
         </div>
       </div>
-    </div>
+    </UniversalNavigation>
   )
 }

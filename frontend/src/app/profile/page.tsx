@@ -1,20 +1,16 @@
 'use client'
 
 import { UserProfile } from '@/components/profile/user-profile'
-import { PageNavigation } from '@/components/layout/page-navigation'
+import { UniversalNavigation } from '@/components/layout/universal-navigation'
 
 export default function ProfilePage() {
   return (
-    <div className="container mx-auto px-4 py-6 space-y-8">
-      <PageNavigation
-        title="Личный профиль"
-        description="Управляйте личными данными, паролем и настройками аккаунта"
-        breadcrumbs={[
-          { label: 'Профиль', href: '/profile' }
-        ]}
-      />
-      
+    <UniversalNavigation 
+      currentPage="profile"
+      pageTitle="Личный профиль"
+      pageDescription="Управляйте личными данными, паролем и настройками аккаунта"
+    >
       <UserProfile />
-    </div>
+    </UniversalNavigation>
   )
 }

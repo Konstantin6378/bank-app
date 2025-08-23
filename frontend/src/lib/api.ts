@@ -44,21 +44,46 @@ const api = axios.create({
 // Request interceptor to add auth token
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken')
+  console.log('🔑 API Request Interceptor:')
+  console.log('  - URL:', config.url)
+  console.log('  - Method:', config.method)
+  console.log('  - Token exists:', !!token)
+  console.log('  - Token preview:', token ? `${token.substring(0, 20)}...` : 'none')
+  
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+    console.log('  - Authorization header set:', `Bearer ${token.substring(0, 20)}...`)
+  } else {
+    console.log('  - No token found in localStorage')
   }
+  
   return config
 })
 
 // Response interceptor to handle auth errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log('✅ API Response Success:', response.config.url, response.status)
+    return response
+  },
   (error) => {
-    if (error.response?.status === 401) {
+    console.error('❌ API Response Error:')
+    console.error('  - URL:', error.config?.url)
+    console.error('  - Status:', error.response?.status)
+    console.error('  - Message:', error.response?.data?.message || error.message)
+    console.error('  - Headers:', error.config?.headers)
+    
+    // Не перенаправляем при ошибках входа/регистрации
+    if (error.response?.status === 401 && 
+        !error.config?.url?.includes('/auth/login') && 
+        !error.config?.url?.includes('/auth/register')) {
+      console.error('🔒 401 Unauthorized - Clearing auth data')
       localStorage.removeItem('accessToken')
       localStorage.removeItem('user')
-      // Use window.location for API interceptor since we can't access Next.js router here
-      window.location.href = '/'
+              // Use window.location for API interceptor since we can't access Next.js router here
+        if (typeof window !== 'undefined') {
+          window.location.href = '/'
+        }
     }
     return Promise.reject(error)
   }
@@ -200,8 +225,15 @@ export const accountsAPI = {
   },
 
   getAll: async (): Promise<Account[]> => {
-    const response = await api.get('/accounts')
-    return response.data
+    console.log('API: Getting all accounts')
+    try {
+      const response = await api.get('/accounts')
+      console.log('API: Get all accounts response:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('API: Get all accounts error:', error)
+      throw error
+    }
   },
 
   getById: async (id: string): Promise<Account> => {
@@ -229,12 +261,27 @@ export const accountsAPI = {
     return response.data
   },
 
-               transfer: async (data: TransferRequest): Promise<TransferResponse> => {
-               console.log('Making transfer request to:', '/transactions/transfer')
-               console.log('Full URL:', `${API_BASE_URL}/transactions/transfer`)
-               const response = await api.post('/transactions/transfer', data)
-               return response.data
-             },
+  // Получение общего баланса всех счетов пользователя
+  getTotalBalance: async (): Promise<{ totalBalance: number; currency: string; accounts: Account[] }> => {
+    const response = await api.get('/accounts/total-balance')
+    return response.data
+  },
+
+  transfer: async (data: TransferRequest): Promise<TransferResponse> => {
+    console.log('Making transfer request to:', '/transactions/transfer')
+    console.log('Full URL:', `${API_BASE_URL}/transactions/transfer`)
+    console.log('Transfer data:', data)
+    
+    try {
+      const response = await api.post('/transactions/transfer', data)
+      console.log('Transfer response:', response.data)
+      return response.data
+    } catch (error: any) {
+      console.error('Transfer API error:', error)
+      console.error('Error response:', error.response)
+      throw error
+    }
+  },
 
   getTransferHistory: async (): Promise<any[]> => {
     const response = await api.get('/accounts/transfer/history')
@@ -242,14 +289,30 @@ export const accountsAPI = {
   },
 
   searchByEmail: async (email: string): Promise<Account[]> => {
-    const response = await api.get(`/accounts/search/email/${email}`)
-    return response.data
+    console.log('API: Searching accounts by email:', email)
+    try {
+      const response = await api.get(`/accounts/search/email/${email}`)
+      console.log('API: Email search response:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('API: Email search error:', error)
+      throw error
+    }
   },
 
   searchByPhone: async (phoneNumber: string): Promise<Account[]> => {
-    const response = await api.get(`/accounts/search/phone/${phoneNumber}`)
-    return response.data
+    console.log('API: Searching accounts by phone:', phoneNumber)
+    try {
+      const response = await api.get(`/accounts/search/phone/${phoneNumber}`)
+      console.log('API: Phone search response:', response.data)
+      return response.data
+    } catch (error) {
+      console.error('API: Phone search error:', error)
+      throw error
+    }
   },
+
+
 }
 
 // Savings Goals API

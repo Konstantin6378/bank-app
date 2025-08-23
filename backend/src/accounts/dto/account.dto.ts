@@ -121,5 +121,6 @@ export class AccountResponseDto {
     email: string;
     firstName?: string;
     lastName?: string;
+    phoneNumber?: string;
   };
 }

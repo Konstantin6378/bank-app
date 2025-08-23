@@ -9,6 +9,7 @@ import { useTranslation } from '@/locales'
 import { useLanguage } from '@/hooks/useLanguage'
 import { usersAPI } from '@/lib/api'
 import { useAuth } from '@/hooks/useAuth'
+import { useToast } from '@/components/ui/toast'
 
 interface PhoneNumberRequiredProps {
   onPhoneNumberAdded: () => void
@@ -21,6 +22,7 @@ export function PhoneNumberRequired({ onPhoneNumberAdded }: PhoneNumberRequiredP
   const { language } = useLanguage()
   const { t } = useTranslation(language)
   const { updateUser } = useAuth()
+  const { addToast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -37,10 +39,13 @@ export function PhoneNumberRequired({ onPhoneNumberAdded }: PhoneNumberRequiredP
       const updatedUser = await usersAPI.addPhoneNumber({ phoneNumber })
       updateUser(updatedUser)
       
+      // Показываем уведомление об успехе
+      addToast('success', 'Номер телефона добавлен', 'Номер телефона успешно добавлен в ваш профиль', 3000)
+      
       // Небольшая задержка для обновления состояния
       setTimeout(() => {
         onPhoneNumberAdded()
-      }, 100)
+      }, 1000)
     } catch (error: any) {
       let errorMessage = t('common.error')
       
@@ -51,6 +56,8 @@ export function PhoneNumberRequired({ onPhoneNumberAdded }: PhoneNumberRequiredP
       }
       
       setError(errorMessage)
+      // Показываем уведомление об ошибке
+      addToast('error', 'Ошибка', errorMessage, 5000)
     } finally {
       setIsSubmitting(false)
     }

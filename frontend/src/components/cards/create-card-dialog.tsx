@@ -6,55 +6,68 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { CardType, CreateCardRequest } from '@/types'
+import { CardType, CreateCardRequest, CardStyle } from '@/types'
 import { Plus, CreditCard } from 'lucide-react'
 import { useTranslation } from '@/locales'
 import { useLanguage } from '@/hooks/useLanguage'
+import { CardStyleSelector } from './card-style-selector'
 
 interface CreateCardDialogProps {
   onCreateCard: (cardData: CreateCardRequest) => Promise<void>
   isLoading?: boolean
+  isPage?: boolean
 }
 
-export function CreateCardDialog({ onCreateCard, isLoading = false }: CreateCardDialogProps) {
+export function CreateCardDialog({ onCreateCard, isLoading = false, isPage = false }: CreateCardDialogProps) {
   const { language } = useLanguage()
   const { t } = useTranslation(language)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(isPage) // Если это страница, то форма всегда открыта
   const [formData, setFormData] = useState<CreateCardRequest>({
     cardType: CardType.VIRTUAL,
     name: '',
     spendingLimit: undefined,
+    cardStyle: CardStyle.MINIMAL,
   })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
     try {
+      console.log('Submitting card with style:', formData.cardStyle) // Debug log
       await onCreateCard({
         ...formData,
         spendingLimit: formData.spendingLimit ? Number(formData.spendingLimit) : undefined,
+        cardStyle: formData.cardStyle, // Явно передаем стиль
       })
       
-      // Reset form and close dialog
+      // Reset form and close dialog (если это не страница)
       setFormData({
         cardType: CardType.VIRTUAL,
         name: '',
         spendingLimit: undefined,
+        cardStyle: CardStyle.MINIMAL,
       })
-      setIsOpen(false)
+      if (!isPage) {
+        setIsOpen(false)
+      }
     } catch (error) {
       console.error('Error creating card:', error)
     }
   }
 
-  const handleInputChange = (field: keyof CreateCardRequest, value: string | CardType) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value,
-    }))
+  const handleInputChange = (field: keyof CreateCardRequest, value: string | CardType | CardStyle) => {
+    console.log(`Setting ${field} to:`, value) // Debug log
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        [field]: value,
+      }
+      console.log('New form data:', newData) // Debug log
+      return newData
+    })
   }
 
-  if (!isOpen) {
+  if (!isOpen && !isPage) {
     return (
       <Button onClick={() => setIsOpen(true)} className="w-full">
         <Plus className="h-4 w-4 mr-2" />
@@ -106,6 +119,12 @@ export function CreateCardDialog({ onCreateCard, isLoading = false }: CreateCard
               onChange={(e) => handleInputChange('name', e.target.value)}
             />
           </div>
+
+          {/* Card Style */}
+          <CardStyleSelector
+            selectedStyle={formData.cardStyle || CardStyle.MINIMAL}
+            onStyleChange={(style) => handleInputChange('cardStyle', style)}
+          />
 
           {/* Spending Limit (for Virtual Cards) */}
           {formData.cardType === CardType.VIRTUAL && (

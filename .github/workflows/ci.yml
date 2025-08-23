@@ -1,4 +1,4 @@
-name: CI/CD Pipeline
+name: 🚀 CI/CD Pipeline
 
 on:
   push:
@@ -7,130 +7,224 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  # Frontend tests and build
+  # Frontend checks
   frontend:
+    name: 🎨 Frontend
     runs-on: ubuntu-latest
     
     steps:
-    - name: Checkout code
+    - name: 📥 Checkout code
       uses: actions/checkout@v4
       
-    - name: Setup Node.js
+    - name: 📦 Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '18'
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
         
-    - name: Install dependencies
+    - name: 📥 Install dependencies
       run: |
         cd frontend
         npm ci
         
-    - name: Run linting
+    - name: 🔍 Lint
       run: |
         cd frontend
         npm run lint
         
-    - name: Run type checking
+    - name: 🧪 Type check
       run: |
         cd frontend
         npm run type-check
         
-    - name: Build application
+    - name: 🏗️ Build
       run: |
         cd frontend
         npm run build
         
-  # Backend tests and build
+    - name: 🧪 Run tests
+      run: |
+        cd frontend
+        npm run test:ci
+
+  # Backend checks
   backend:
+    name: ⚙️ Backend
     runs-on: ubuntu-latest
     
     steps:
-    - name: Checkout code
+    - name: 📥 Checkout code
       uses: actions/checkout@v4
       
-    - name: Setup Node.js
+    - name: 📦 Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '18'
         cache: 'npm'
         cache-dependency-path: backend/package-lock.json
         
-    - name: Install dependencies
+    - name: 📥 Install dependencies
       run: |
         cd backend
         npm ci
         
-    - name: Run linting
+    - name: 🔍 Lint
       run: |
         cd backend
         npm run lint
         
-    - name: Run type checking
+    - name: 🧪 Type check
+      run: |
+        cd backend
+        npm run type-check
+        
+    - name: 🏗️ Build
       run: |
         cd backend
         npm run build
         
-    - name: Run tests
+    - name: 🧪 Run tests
       run: |
         cd backend
-        npm run test
-        
-  # Security audit
+        npm run test:ci
+
+  # Security checks
   security:
+    name: 🛡️ Security
     runs-on: ubuntu-latest
     
     steps:
-    - name: Checkout code
+    - name: 📥 Checkout code
       uses: actions/checkout@v4
       
-    - name: Setup Node.js
+    - name: 📦 Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '18'
         
-    - name: Run security audit
+    - name: 🔒 Frontend security audit
       run: |
+        cd frontend
         npm audit --audit-level=moderate
-        cd frontend && npm audit --audit-level=moderate
-        cd ../backend && npm audit --audit-level=moderate
         
-  # Docker build test
-  docker:
+    - name: 🔒 Backend security audit
+      run: |
+        cd backend
+        npm audit --audit-level=moderate
+        
+    - name: 🚨 Run Snyk security scan
+      run: |
+        cd frontend
+        npx snyk test --severity-threshold=high
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+  # Code quality
+  quality:
+    name: 📊 Code Quality
     runs-on: ubuntu-latest
     
     steps:
-    - name: Checkout code
+    - name: 📥 Checkout code
       uses: actions/checkout@v4
       
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-      
-    - name: Test Docker build
-      run: |
-        docker-compose build --no-cache
+    - name: 📦 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
         
-  # Deploy to staging (only on main branch)
-  deploy-staging:
-    needs: [frontend, backend, security, docker]
+    - name: 📊 Run SonarQube analysis
+      uses: sonarqube-quality-gate-action@master
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+  # Performance tests
+  performance:
+    name: ⚡ Performance
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
     
     steps:
-    - name: Deploy to staging
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 📦 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: 🏗️ Build frontend
+      run: |
+        cd frontend
+        npm ci
+        npm run build
+        
+    - name: 📊 Lighthouse CI
+      uses: treosh/lighthouse-ci-action@v10
+      with:
+        urls: |
+          http://localhost:3000
+        uploadArtifacts: true
+        temporaryPublicStorage: true
+
+  # E2E tests
+  e2e:
+    name: 🧪 E2E Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 📦 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: 🏗️ Build and start app
+      run: |
+        cd frontend
+        npm ci
+        npm run build
+        npm run start &
+        sleep 30
+        
+    - name: 🧪 Run Playwright tests
+      run: |
+        cd frontend
+        npx playwright test --reporter=html
+
+  # Deploy to staging
+  deploy-staging:
+    name: 🚀 Deploy to Staging
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/develop'
+    needs: [frontend, backend, security, quality]
+    
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 🚀 Deploy to staging
       run: |
         echo "Deploying to staging environment..."
         # Add your deployment commands here
-        
-  # Deploy to production (only on tags)
+
+  # Deploy to production
   deploy-production:
-    needs: [frontend, backend, security, docker]
+    name: 🚀 Deploy to Production
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.ref == 'refs/heads/main'
+    needs: [frontend, backend, security, quality, performance, e2e]
+    env:
+      DEPLOY_ENV: production
     
     steps:
-    - name: Deploy to production
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+      
+    - name: 🚀 Deploy to production
       run: |
         echo "Deploying to production environment..."
         # Add your deployment commands here

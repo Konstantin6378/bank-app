@@ -1,128 +1,141 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { useState, useEffect, Suspense, lazy } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
+
 import { 
-  BarChart3, 
   CreditCard, 
-  PiggyBank, 
-  Brain, 
-  Tags, 
-  Bell, 
-  User, 
-  Wallet,
-  ArrowLeft
+  TrendingUp,
+  DollarSign,
+  Calendar
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { useLanguage } from '@/hooks/useLanguage'
-import { useTranslation } from '@/locales'
-import { useRouter } from 'next/navigation'
-import { DashboardNavigation } from './dashboard-navigation'
-import { ExpenseChart } from './expense-chart'
-import { TransactionHistory } from './transaction-history'
-import { transactionsAPI } from '@/lib/api'
-import { Transaction } from '@/types'
+
+
+import { transactionsAPI, accountsAPI } from '@/lib/api'
+import { Transaction, Account } from '@/types'
+import { UniversalNavigation } from '@/components/layout/universal-navigation'
+
+// Ленивая загрузка тяжелого компонента с графиками
+const ExpenseChart = lazy(() => import('./expense-chart').then(mod => ({ default: mod.ExpenseChart })))
+
+// Компонент загрузки для графиков
+function ChartLoadingSpinner() {
+  return (
+    <div className="flex items-center justify-center p-8">
+      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+      <span className="ml-2 text-sm text-gray-600 dark:text-gray-300">Загрузка графиков...</span>
+    </div>
+  )
+}
 
 export function Dashboard() {
   const { user } = useAuth()
-  const { language } = useLanguage()
-  const { t } = useTranslation(language)
-  const router = useRouter()
   const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [accounts, setAccounts] = useState<Account[]>([])
+  const [totalBalance, setTotalBalance] = useState<number>(0)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const loadTransactions = async () => {
+    const loadData = async () => {
       try {
-        const data = await transactionsAPI.getAll()
-        setTransactions(data)
+        setIsLoading(true)
+        
+        // Загружаем данные параллельно
+        const [transactionsData, totalBalanceData] = await Promise.all([
+          transactionsAPI.getAll(),
+          accountsAPI.getTotalBalance()
+        ])
+        
+        setTransactions(transactionsData)
+        setTotalBalance(totalBalanceData.totalBalance)
+        setAccounts(totalBalanceData.accounts)
       } catch (error) {
-        console.error('Error loading transactions:', error)
+        console.error('Error loading dashboard data:', error)
       } finally {
         setIsLoading(false)
       }
     }
 
     if (user) {
-      loadTransactions()
+      loadData()
     }
   }, [user])
 
-  const handleBackToHome = () => {
-    router.push('/')
-  }
+
 
   if (!user) return null
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            {t('nav.dashboard')}
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Добро пожаловать в личный кабинет, {user.firstName || user.email}!
-          </p>
-        </div>
+    <UniversalNavigation currentPage="overview" showNavigation={true}>
+      {/* Общий баланс и статистика */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <Card className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-green-600" />
+              <div>
+                <p className="text-sm text-green-600 dark:text-green-400">Общий баланс</p>
+                <p className="text-lg font-bold text-green-700 dark:text-green-300">
+                  ${totalBalance.toFixed(2)}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-blue-600" />
+              <div>
+                <p className="text-sm text-blue-600 dark:text-blue-400">Активных счетов</p>
+                <p className="text-lg font-bold text-blue-700 dark:text-blue-300">
+                  {accounts.filter(acc => acc.isActive).length}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-purple-600" />
+              <div>
+                <p className="text-sm text-purple-600 dark:text-purple-400">Операций</p>
+                <p className="text-lg font-bold text-purple-700 dark:text-purple-300">
+                  {transactions.length}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-orange-600" />
+              <div>
+                <p className="text-sm text-orange-600 dark:text-orange-400">Сегодня</p>
+                <p className="text-lg font-bold text-orange-700 dark:text-orange-300">
+                  {new Date().toLocaleDateString('ru-RU', { 
+                    day: 'numeric', 
+                    month: 'short' 
+                  })}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-
-      {/* Quick Actions */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/accounts')}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('dashboard.sendMoney')}</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Переводы</div>
-            <p className="text-xs text-muted-foreground">
-              {t('dashboard.sendMoneyDescription')}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/cards')}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('dashboard.virtualCard')}</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Карты</div>
-            <p className="text-xs text-muted-foreground">
-              {t('dashboard.virtualCardDescription')}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={() => router.push('/ai-assistant')}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('nav.aiAssistant')}</CardTitle>
-            <Brain className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">AI Помощник</div>
-            <p className="text-xs text-muted-foreground">
-              {t('nav.aiAssistantDescription')}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Navigation Grid */}
-      <DashboardNavigation />
 
       {/* Charts and Analytics */}
       {!isLoading && transactions.length > 0 && (
-        <ExpenseChart transactions={transactions} />
+        <Suspense fallback={<ChartLoadingSpinner />}>
+          <ExpenseChart transactions={transactions} />
+        </Suspense>
       )}
-
-      {/* Recent Transactions */}
-      {!isLoading && (
-        <TransactionHistory transactions={transactions.slice(0, 10)} />
-      )}
-    </div>
+    </UniversalNavigation>
   )
 }

@@ -33,14 +33,16 @@ export class CardsController {
     @Body() data: { 
       cardType?: CardType; 
       name?: string; 
-      spendingLimit?: number 
+      spendingLimit?: number;
+      cardStyle?: string;
     },
   ) {
     return this.cardsService.createCard(
       req.user.id, 
       data.cardType, 
       data.name, 
-      data.spendingLimit
+      data.spendingLimit,
+      data.cardStyle
     );
   }
 

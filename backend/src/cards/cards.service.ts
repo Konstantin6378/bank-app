@@ -30,7 +30,8 @@ export class CardsService {
     userId: string, 
     cardType: CardType = CardType.VIRTUAL,
     name?: string,
-    spendingLimit?: number
+    spendingLimit?: number,
+    cardStyle?: string
   ) {
     const expiryDate = new Date();
     expiryDate.setFullYear(expiryDate.getFullYear() + 3);
@@ -44,6 +45,8 @@ export class CardsService {
         isVirtual: cardType === CardType.VIRTUAL,
         name: name || `${cardType} Card`,
         spendingLimit: spendingLimit ? spendingLimit : null,
+        cardStyle: cardStyle || 'MINIMAL',
+        balance: 0,
         userId,
       },
     });
@@ -57,6 +60,8 @@ export class CardsService {
       isVirtual: card.isVirtual,
       name: card.name,
       spendingLimit: card.spendingLimit,
+      cardStyle: card.cardStyle,
+      balance: card.balance,
       createdAt: card.createdAt,
     };
   }
@@ -73,6 +78,8 @@ export class CardsService {
         isVirtual: true,
         name: true,
         spendingLimit: true,
+        cardStyle: true,
+        balance: true,
         createdAt: true,
       },
     });
@@ -99,7 +106,10 @@ export class CardsService {
         isVirtual: true,
         name: true,
         spendingLimit: true,
+        cardStyle: true,
+        balance: true,
         createdAt: true,
+        updatedAt: true,
       },
     });
 

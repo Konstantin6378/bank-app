@@ -65,9 +65,26 @@ export function AccountsManager() {
       setShowCreateDialog(false)
       loadAccounts()
       alert(t('accounts.createSuccess'))
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating account:', error)
-      alert(t('accounts.createError'))
+      
+      // Обрабатываем конкретные ошибки
+      let errorMessage = t('accounts.createError')
+      
+      if (error.response?.data?.message) {
+        const serverMessage = error.response.data.message
+        if (serverMessage.includes('already has a current account')) {
+          errorMessage = 'У вас уже есть текущий счет. Попробуйте создать сберегательный или бизнес-счет.'
+        } else if (serverMessage.includes('already has a savings account')) {
+          errorMessage = 'У вас уже есть сберегательный счет. Попробуйте создать текущий или бизнес-счет.'
+        } else if (serverMessage.includes('already has a business account')) {
+          errorMessage = 'У вас уже есть бизнес-счет. Попробуйте создать текущий или сберегательный счет.'
+        } else {
+          errorMessage = serverMessage
+        }
+      }
+      
+      alert(errorMessage)
     } finally {
       setIsCreatingAccount(false)
     }
@@ -171,94 +188,100 @@ export function AccountsManager() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
             {t('accounts.title')}
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1">
             {t('accounts.description')}
           </p>
         </div>
-        <Button onClick={() => setShowCreateDialog(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          {t('accounts.create')}
+        <Button onClick={() => setShowCreateDialog(true)} className="min-w-0 px-4 sm:px-6 self-start sm:self-center">
+          <Plus className="h-4 w-4 mr-1.5 flex-shrink-0" />
+          <span className="truncate text-sm sm:text-base">
+            {t('accounts.create')}
+          </span>
         </Button>
       </div>
 
       {/* Accounts Grid */}
       {isLoading ? (
-        <div className="text-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-gray-500 dark:text-gray-400">{t('accounts.loading')}</p>
+        <div className="text-center py-6 sm:py-8">
+          <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-2 text-sm sm:text-base text-gray-500 dark:text-gray-400">{t('accounts.loading')}</p>
         </div>
       ) : accounts.length === 0 ? (
         <Card className="dark:bg-gray-800 dark:border-gray-700">
-          <CardContent className="p-8">
+          <CardContent className="p-6 sm:p-8">
             <div className="text-center">
-              <Banknote className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+              <Banknote className="h-10 w-10 sm:h-12 sm:w-12 text-gray-400 mx-auto mb-3 sm:mb-4" />
+              <h3 className="text-base sm:text-lg font-medium text-gray-900 dark:text-white mb-2">
                 {t('accounts.noAccounts')}
               </h3>
-              <p className="text-gray-500 dark:text-gray-400 mb-4">
+              <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 mb-4">
                 {t('accounts.noAccountsDescription')}
               </p>
-              <Button onClick={() => setShowCreateDialog(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                {t('accounts.createFirst')}
+              <Button onClick={() => setShowCreateDialog(true)} className="min-w-0 px-4 sm:px-6">
+                <Plus className="h-4 w-4 mr-1.5 flex-shrink-0" />
+                <span className="truncate text-sm sm:text-base">
+                  {t('accounts.createFirst')}
+                </span>
               </Button>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {accounts.map((account) => (
             <Card key={account.id} className="dark:bg-gray-800 dark:border-gray-700">
-              <CardHeader>
+              <CardHeader className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2 min-w-0 flex-1">
                     {getAccountIcon(account.accountType)}
-                    <div>
-                      <CardTitle className="text-lg dark:text-white">
+                    <div className="min-w-0 flex-1">
+                      <CardTitle className="text-base sm:text-lg dark:text-white truncate">
                         {getAccountTypeLabel(account.accountType)}
                       </CardTitle>
-                      <CardDescription className="dark:text-gray-300">
+                      <CardDescription className="dark:text-gray-300 text-xs sm:text-sm truncate">
                         {account.accountNumber}
                       </CardDescription>
                     </div>
                   </div>
-                  <Badge variant={account.isActive ? "default" : "secondary"}>
+                  <Badge variant={account.isActive ? "default" : "secondary"} className="flex-shrink-0 ml-2">
                     {account.isActive ? t('accounts.active') : t('accounts.inactive')}
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+              <CardContent className="p-4 sm:p-6 pt-0">
+                <div className="space-y-3 sm:space-y-4">
                   <div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
                       {t('accounts.balance')}
                     </p>
-                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
                       {formatAmount(account.balance, account.currency)}
                     </p>
                   </div>
                   
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0 flex-1">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => copyAccountNumber(account.accountNumber)}
-                      className="w-full"
+                      className="w-full min-w-0 px-2 sm:px-3"
                     >
                       {copiedAccountNumber === account.accountNumber ? (
-                        <Check className="h-4 w-4 mr-2" />
+                        <Check className="h-4 w-4 mr-1.5 flex-shrink-0" />
                       ) : (
-                        <Copy className="h-4 w-4 mr-2" />
+                        <Copy className="h-4 w-4 mr-1.5 flex-shrink-0" />
                       )}
-                      {copiedAccountNumber === account.accountNumber 
-                        ? t('accounts.copied') 
-                        : t('accounts.copyNumber')
-                      }
+                      <span className="truncate text-xs sm:text-sm">
+                        {copiedAccountNumber === account.accountNumber 
+                          ? t('accounts.copied') 
+                          : t('accounts.copyNumber')
+                        }
+                      </span>
                     </Button>
                     
                     <Button
@@ -268,22 +291,26 @@ export function AccountsManager() {
                         // Set sender account for transfer
                         setShowTransferDialog(true)
                       }}
-                      className="w-full"
+                      className="w-full min-w-0 px-2 sm:px-3"
                     >
-                      <ArrowUpRight className="h-4 w-4 mr-2" />
-                      {t('accounts.transfer')}
+                      <ArrowUpRight className="h-4 w-4 mr-1.5 flex-shrink-0" />
+                      <span className="truncate text-xs sm:text-sm">
+                        {t('accounts.transfer')}
+                      </span>
                     </Button>
 
                     <Button
                       variant="destructive"
                       size="sm"
                       onClick={() => openDeleteDialog(account)}
-                      className="w-full"
+                      className="w-full min-w-0 px-2 sm:px-3"
                       disabled={!account.isActive || account.balance > 0}
                       title={account.balance > 0 ? t('accounts.deleteWithBalanceWarning') : ''}
                     >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      {account.balance > 0 ? t('accounts.delete') + ' (⛔)' : t('accounts.delete')}
+                      <Trash2 className="h-4 w-4 mr-1.5 flex-shrink-0" />
+                      <span className="truncate text-xs sm:text-sm">
+                        {t('accounts.delete')}
+                      </span>
                     </Button>
                   </div>
                 </div>
@@ -299,6 +326,7 @@ export function AccountsManager() {
         onOpenChange={setShowCreateDialog}
         onSubmit={handleCreateAccount}
         isLoading={isCreatingAccount}
+        existingAccounts={accounts}
       />
 
       {/* Transfer Dialog */}
@@ -327,20 +355,67 @@ function CreateAccountDialog({
   open, 
   onOpenChange, 
   onSubmit, 
-  isLoading 
+  isLoading,
+  existingAccounts
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (data: CreateAccountRequest) => void
   isLoading: boolean
+  existingAccounts: Account[]
 }) {
   const { language } = useLanguage()
   const { t } = useTranslation(language)
+  
+  // Проверяем, какие типы счетов уже существуют
+  const existingAccountTypes = existingAccounts.map(account => account.accountType)
+  const hasCurrentAccount = existingAccountTypes.includes(AccountType.CURRENT)
+  const hasSavingsAccount = existingAccountTypes.includes(AccountType.SAVINGS)
+  const hasBusinessAccount = existingAccountTypes.includes(AccountType.BUSINESS)
+
+  // Функция для проверки, доступен ли тип счета
+  const isAccountTypeAvailable = (type: AccountType) => {
+    switch (type) {
+      case AccountType.CURRENT:
+        return !hasCurrentAccount
+      case AccountType.SAVINGS:
+        return !hasSavingsAccount
+      case AccountType.BUSINESS:
+        return !hasBusinessAccount
+      default:
+        return true
+    }
+  }
+
+  // Определяем тип счета по умолчанию - выбираем первый доступный
+  const getDefaultAccountType = () => {
+    if (isAccountTypeAvailable(AccountType.CURRENT)) return AccountType.CURRENT
+    if (isAccountTypeAvailable(AccountType.SAVINGS)) return AccountType.SAVINGS
+    if (isAccountTypeAvailable(AccountType.BUSINESS)) return AccountType.BUSINESS
+    return AccountType.CURRENT // fallback
+  }
+
   const [formData, setFormData] = useState<CreateAccountRequest>({
-    accountType: AccountType.CURRENT,
+    accountType: getDefaultAccountType(),
     initialBalance: 0,
     currency: 'USD',
   })
+
+  // Получаем предупреждающее сообщение для типа счета
+  const getAccountTypeWarning = (type: AccountType) => {
+    if (isAccountTypeAvailable(type)) return null
+    
+    switch (type) {
+      case AccountType.CURRENT:
+        return 'У вас уже есть текущий счет'
+      case AccountType.SAVINGS:
+        return 'У вас уже есть сберегательный счет'
+      case AccountType.BUSINESS:
+        return 'У вас уже есть бизнес-счет'
+      default:
+        return null
+    }
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -367,17 +442,57 @@ function CreateAccountDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={AccountType.CURRENT}>
-                  {t('accounts.types.current')}
+                <SelectItem 
+                  value={AccountType.CURRENT}
+                  disabled={!isAccountTypeAvailable(AccountType.CURRENT)}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span>{t('accounts.types.current')}</span>
+                    {!isAccountTypeAvailable(AccountType.CURRENT) && (
+                      <Badge variant="secondary" className="ml-2 text-xs">
+                        Уже есть
+                      </Badge>
+                    )}
+                  </div>
                 </SelectItem>
-                <SelectItem value={AccountType.SAVINGS}>
-                  {t('accounts.types.savings')}
+                <SelectItem 
+                  value={AccountType.SAVINGS}
+                  disabled={!isAccountTypeAvailable(AccountType.SAVINGS)}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span>{t('accounts.types.savings')}</span>
+                    {!isAccountTypeAvailable(AccountType.SAVINGS) && (
+                      <Badge variant="secondary" className="ml-2 text-xs">
+                        Уже есть
+                      </Badge>
+                    )}
+                  </div>
                 </SelectItem>
-                <SelectItem value={AccountType.BUSINESS}>
-                  {t('accounts.types.business')}
+                <SelectItem 
+                  value={AccountType.BUSINESS}
+                  disabled={!isAccountTypeAvailable(AccountType.BUSINESS)}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span>{t('accounts.types.business')}</span>
+                    {!isAccountTypeAvailable(AccountType.BUSINESS) && (
+                      <Badge variant="secondary" className="ml-2 text-xs">
+                        Уже есть
+                      </Badge>
+                    )}
+                  </div>
                 </SelectItem>
               </SelectContent>
             </Select>
+            
+            {/* Предупреждение для выбранного типа счета */}
+            {getAccountTypeWarning(formData.accountType) && (
+              <div className="flex items-center space-x-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-md">
+                <div className="h-4 w-4 bg-yellow-500 rounded-full flex-shrink-0"></div>
+                <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                  {getAccountTypeWarning(formData.accountType)}
+                </p>
+              </div>
+            )}
           </div>
           
           <div className="space-y-2">
@@ -411,18 +526,28 @@ function CreateAccountDialog({
             </Select>
           </div>
           
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t('common.cancel')}
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="min-w-0 flex-1 sm:flex-none">
+              <span className="truncate text-sm sm:text-base">
+                {t('common.cancel')}
+              </span>
             </Button>
-            <Button type="submit" disabled={isLoading}>
+            <Button 
+              type="submit" 
+              disabled={isLoading || !isAccountTypeAvailable(formData.accountType)} 
+              className="min-w-0 flex-1 sm:flex-none"
+            >
               {isLoading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  {t('accounts.creating')}
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2 flex-shrink-0"></div>
+                  <span className="truncate text-sm sm:text-base">
+                    {t('accounts.creating')}
+                  </span>
                 </>
               ) : (
-                t('accounts.create')
+                <span className="truncate text-sm sm:text-base">
+                  {!isAccountTypeAvailable(formData.accountType) ? 'Тип недоступен' : t('accounts.create')}
+                </span>
               )}
             </Button>
           </DialogFooter>
@@ -524,18 +649,24 @@ function TransferDialog({
             />
           </div>
           
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t('common.cancel')}
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="min-w-0 flex-1 sm:flex-none">
+              <span className="truncate text-sm sm:text-base">
+                {t('common.cancel')}
+              </span>
             </Button>
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading} className="min-w-0 flex-1 sm:flex-none">
               {isLoading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  {t('accounts.transferring')}
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2 flex-shrink-0"></div>
+                  <span className="truncate text-sm sm:text-base">
+                    {t('accounts.transferring')}
+                  </span>
                 </>
               ) : (
-                t('accounts.transfer')
+                <span className="truncate text-sm sm:text-base">
+                  {t('accounts.transfer')}
+                </span>
               )}
             </Button>
           </DialogFooter>
@@ -602,10 +733,12 @@ function DeleteAccountDialog({
                         onOpenChange(false)
                         // TODO: Open transfer dialog to transfer funds
                       }}
-                      className="w-full"
+                      className="w-full min-w-0 px-3 py-2"
                     >
-                      <ArrowUpRight className="h-4 w-4 mr-2" />
-                      {t('accounts.transferFundsFirst')}
+                      <ArrowUpRight className="h-4 w-4 mr-1.5 flex-shrink-0" />
+                      <span className="truncate text-xs sm:text-sm">
+                        {t('accounts.transferFundsFirst')}
+                      </span>
                     </Button>
                   </div>
                 </div>
@@ -637,23 +770,30 @@ function DeleteAccountDialog({
             </div>
           </div>
           
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t('common.cancel')}
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="min-w-0 flex-1 sm:flex-none">
+              <span className="truncate text-sm sm:text-base">
+                {t('common.cancel')}
+              </span>
             </Button>
             <Button 
               type="button" 
               variant="destructive" 
               onClick={onConfirm}
               disabled={isLoading}
+              className="min-w-0 flex-1 sm:flex-none"
             >
               {isLoading ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  {t('accounts.deleting')}
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2 flex-shrink-0"></div>
+                  <span className="truncate text-sm sm:text-base">
+                    {t('accounts.deleting')}
+                  </span>
                 </>
               ) : (
-                t('accounts.delete')
+                <span className="truncate text-sm sm:text-base">
+                  {t('accounts.delete')}
+                </span>
               )}
             </Button>
           </DialogFooter>

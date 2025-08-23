@@ -1,20 +1,16 @@
 'use client'
 
 import { NotificationsManager } from '@/components/notifications/notifications-manager'
-import { PageNavigation } from '@/components/layout/page-navigation'
+import { UniversalNavigation } from '@/components/layout/universal-navigation'
 
 export default function NotificationsPage() {
   return (
-    <div className="container mx-auto px-4 py-6 space-y-8">
-      <PageNavigation
-        title="Уведомления"
-        description="Управляйте настройками уведомлений и просматривайте их историю"
-        breadcrumbs={[
-          { label: 'Уведомления', href: '/notifications' }
-        ]}
-      />
-      
+    <UniversalNavigation 
+      currentPage="notifications"
+      pageTitle="Уведомления"
+      pageDescription="Управляйте настройками уведомлений и просматривайте их историю"
+    >
       <NotificationsManager />
-    </div>
+    </UniversalNavigation>
   )
 }

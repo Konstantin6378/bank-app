@@ -146,3 +146,6 @@ if ($registerResponse) {
 
 Write-Host "`n=== ТЕСТИРОВАНИЕ ЗАВЕРШЕНО ===" -ForegroundColor Green
 
+
+
+

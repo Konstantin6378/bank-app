@@ -49,6 +49,13 @@ const navigationGroups: NavigationGroup[] = [
         icon: Wallet
       },
       {
+        id: 'cards',
+        label: 'Карты',
+        href: '/cards',
+        description: 'Виртуальные карты',
+        icon: CreditCard
+      },
+      {
         id: 'transactions',
         label: 'Транзакции',
         href: '/transactions',
@@ -56,11 +63,11 @@ const navigationGroups: NavigationGroup[] = [
         icon: History
       },
       {
-        id: 'cards',
-        label: 'Карты',
-        href: '/cards',
-        description: 'Виртуальные карты',
-        icon: CreditCard
+        id: 'transfers',
+        label: 'Переводы',
+        href: '/transfers',
+        description: 'Переводы между пользователями',
+        icon: TrendingUp
       }
     ]
   },
@@ -99,7 +106,7 @@ const navigationGroups: NavigationGroup[] = [
       },
       {
         id: 'dashboard',
-        label: 'Дашборд',
+        label: 'Обзор',
         href: '/dashboard',
         description: 'Обзор финансов',
         icon: BarChart3
@@ -173,28 +180,30 @@ export function NavigationMenu() {
 
   return (
     <nav ref={menuRef} className="flex items-center space-x-1">
-      {/* Кнопка "Главная" */}
+      {/* Кнопка "Главная" - показываем только на больших экранах */}
       <Button
         variant={pathname === '/' ? "default" : "ghost"}
         size="sm"
         onClick={handleHomeClick}
-        className="hidden md:flex items-center space-x-2 px-3 py-2"
+        className="hidden lg:flex items-center space-x-2 px-3 py-2"
       >
         <BarChart3 className="h-4 w-4" />
-        <span>Главная</span>
+        <span className="text-sm xl:text-base">Главная</span>
       </Button>
 
-      {/* Группы навигации */}
+
+
+      {/* Группы навигации - адаптированы для планшетов */}
       {navigationGroups.map((group) => (
         <div key={group.id} className="relative">
           <Button
             variant={isCurrentGroup(group) ? "default" : "ghost"}
             size="sm"
             onClick={() => handleGroupClick(group.id)}
-            className="hidden md:flex items-center space-x-2 px-3 py-2"
+            className="hidden md:flex items-center space-x-1 lg:space-x-2 px-2 lg:px-3 py-2"
           >
             <group.icon className="h-4 w-4" />
-            <span>{group.label}</span>
+            <span className="hidden lg:inline text-sm xl:text-base">{group.label}</span>
             <ChevronDown 
               className={`h-3 w-3 transition-transform duration-200 ${
                 openGroup === group.id ? 'rotate-180' : ''
@@ -202,9 +211,9 @@ export function NavigationMenu() {
             />
           </Button>
 
-          {/* Выпадающее меню */}
+          {/* Выпадающее меню - адаптировано для планшетов */}
           {openGroup === group.id && (
-            <div className="absolute top-full left-0 mt-1 w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50">
+            <div className="absolute top-full left-0 mt-1 w-56 lg:w-64 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-50">
               <div className="p-2 space-y-1">
                 {group.items.map((item) => {
                   const IconComponent = item.icon
@@ -225,12 +234,12 @@ export function NavigationMenu() {
                         }`} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className={`text-sm font-medium ${
+                        <div className={`text-sm lg:text-sm xl:text-base font-medium ${
                           isActive ? 'text-blue-700 dark:text-blue-300' : 'text-gray-900 dark:text-white'
                         }`}>
                           {item.label}
                         </div>
-                        <div className={`text-xs mt-1 ${
+                        <div className={`text-xs lg:text-xs xl:text-sm mt-1 ${
                           isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
                         }`}>
                           {item.description}

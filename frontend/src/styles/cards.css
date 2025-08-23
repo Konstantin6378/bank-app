@@ -1,0 +1,340 @@
+/* 🏦 Стили для банковских карт согласно ISO 7810 ID-1 */
+
+/* Шрифты для номеров карт */
+@font-face {
+  font-family: 'OCR-B';
+  src: url('https://fonts.cdnfonts.com/css/ocr-b-std') format('woff2'),
+       url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap') format('woff2');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap; /* Улучшает производительность загрузки */
+}
+
+/* Fallback шрифты если OCR-B не загрузился */
+.bank-card .card-number {
+  font-family: 'OCR-B', 'Space Mono', 'Courier New', 'Monaco', 'Consolas', 'Lucida Console', monospace;
+  font-weight: 500; /* Уменьшили с bold (700) до 500 */
+  letter-spacing: 0.1em;
+  /* Белый полупрозрачный цвет для всех номеров карт */
+  color: rgba(255, 255, 255, 0.8) !important;
+  /* Улучшенная читаемость */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Улучшенная тень для белого текста */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  /* Гарантируем правильное позиционирование */
+  position: relative;
+  display: block;
+}
+
+/* Стили для всех белых текстовых элементов на карте */
+.bank-card span[class*="text-white"] {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Улучшенная тень для лучшей читаемости */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Специальные стили для контейнера номера карты */
+.bank-card .card-number-container {
+  position: absolute !important;
+  top: calc(50% + 26px) !important;
+  left: 1rem !important;
+  right: 1rem !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+}
+
+/* Основные пропорции карты */
+.bank-card {
+  aspect-ratio: 85.6 / 53.98; /* ISO 7810 ID-1 стандарт */
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden; /* Важно: обрезаем изображение по границам карты */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  /* Убеждаемся, что фон не показывается */
+  background: transparent;
+}
+
+/* Карта в профиле (фиксированная ширина с правильными пропорциями) */
+.bank-card-profile {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  aspect-ratio: 85.6 / 53.98; /* ISO 7810 ID-1 стандарт */
+}
+
+/* Карта в списке (адаптивная ширина) */
+.bank-card-list {
+  width: 100%;
+  min-height: 200px;
+}
+
+/* Hover эффекты */
+.bank-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+  .bank-card-profile {
+    max-width: 100%;
+    width: calc(100vw - 32px); /* Полная ширина экрана минус отступы */
+    aspect-ratio: 85.6 / 53.98; /* Сохраняем пропорции */
+    /* Для мобильных: ~340×216 px эквивалент */
+    min-height: 216px;
+  }
+  
+  .bank-card-list {
+    min-height: 180px; /* Меньшая высота на мобильных */
+    aspect-ratio: 85.6 / 53.98; /* Сохраняем пропорции */
+  }
+  
+  /* Улучшенная поддержка для iOS Safari */
+  .bank-card {
+    -webkit-aspect-ratio: 85.6 / 53.98;
+  }
+}
+
+/* Оптимизация для устройств с высоким DPI (Retina) */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .bank-card img[src*="/images/cards/"] {
+    /* Лучшее качество для Retina дисплеев */
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Адаптивность для планшетов */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .bank-card-profile {
+    max-width: 350px;
+    /* Адаптивная карточка: 30-40% контейнера */
+    width: 35%;
+  }
+}
+
+/* Адаптивность для десктопов */
+@media (min-width: 1025px) {
+  .bank-card-profile {
+    max-width: 400px;
+    /* Фиксированная карточка: 320-400px по ширине */
+    width: 380px;
+  }
+}
+
+/* Fallback для браузеров без поддержки aspect-ratio */
+@supports not (aspect-ratio: 85.6 / 53.98) {
+  .bank-card-profile {
+    height: 250px; /* Fallback высота */
+  }
+  
+  .bank-card-list {
+    height: 200px; /* Fallback высота */
+  }
+}
+
+/* Стили для фоновых изображений карт (только для основных карт, не для preview) */
+.bank-card > img:first-child {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 1;
+  /* Дополнительные стили для гарантии правильного отображения */
+  min-width: 100% !important;
+  min-height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  /* Растягиваем изображение точно по границам карты */
+  border-radius: inherit;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Стили для preview изображений в селекторе стилей */
+.card-style-preview img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 0.5rem !important;
+}
+
+/* Скрываем fallback background по умолчанию */
+.bank-card .fallback-bg {
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+}
+
+/* Показываем fallback только когда изображение не загрузилось */
+.bank-card .fallback-bg.show {
+  display: block !important;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+/* Убеждаемся, что изображения отображаются поверх fallback */
+.bank-card > img:first-child {
+  z-index: 2 !important;
+  position: relative !important;
+}
+
+/* Дополнительные стили для гарантии отображения изображений */
+.bank-card img[src*="/images/cards/"] {
+  z-index: 2 !important;
+  position: absolute !important;
+  display: block !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: inherit !important;
+  /* Оптимизация для изображений высокого разрешения */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  /* Плавное масштабирование */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Fallback background */
+.bank-card .fallback-bg {
+  z-index: 1;
+  opacity: 1 !important;
+}
+
+/* Анимации для плавного появления */
+.bank-card {
+  animation: cardAppear 0.3s ease-out;
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Улучшенные тени для разных стилей карт */
+.bank-card.minimal {
+  box-shadow: 0 4px 20px rgba(107, 114, 128, 0.2);
+}
+
+.bank-card.premium {
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.2);
+}
+
+.bank-card.nature {
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.2);
+}
+
+.bank-card.gamer {
+  box-shadow: 0 4px 20px rgba(236, 72, 153, 0.3);
+}
+
+.bank-card.ai {
+  box-shadow: 0 4px 20px rgba(6, 182, 212, 0.3);
+}
+
+/* Стили для номера карты уже определены выше */
+
+/* Адаптивные размеры для номера карты */
+@media (max-width: 768px) {
+  .bank-card .card-number {
+    font-size: 14px; /* Уменьшили с 16px до 14px для мобильных */
+    /* Улучшенная читаемость на мобильных */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@media (min-width: 769px) {
+  .bank-card .card-number {
+    font-size: 18px; /* Уменьшили с 20px до 18px для веб */
+    /* Улучшенная читаемость на десктопе */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Дублирующий стиль удален */
+
+/* Стили для карусели карт */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
+/* Плавная прокрутка для карусели */
+.carousel-scroll {
+  scroll-behavior: smooth;
+}
+
+/* Стили для карусели карт */
+.scroll-snap-center {
+  scroll-snap-align: center;
+}
+
+/* Стили для центрированной карусели */
+.carousel-container {
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+
+.carousel-item {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* Улучшенные градиенты для карусели */
+.carousel-gradient-left {
+  background: linear-gradient(to right, 
+    rgb(255 255 255) 0%, 
+    rgba(255, 255, 255, 0.8) 50%, 
+    transparent 100%
+  );
+}
+
+.dark .carousel-gradient-left {
+  background: linear-gradient(to right, 
+    rgb(17 24 39) 0%, 
+    rgba(17, 24, 39, 0.8) 50%, 
+    transparent 100%
+  );
+}
+
+.carousel-gradient-right {
+  background: linear-gradient(to left, 
+    rgb(255 255 255) 0%, 
+    rgba(255, 255, 255, 0.8) 50%, 
+    transparent 100%
+  );
+}
+
+.dark .carousel-gradient-right {
+  background: linear-gradient(to left, 
+    rgb(17 24 39) 0%, 
+    rgba(17, 24, 39, 0.8) 50%, 
+    transparent 100%
+  );
+}

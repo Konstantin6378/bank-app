@@ -2,10 +2,13 @@ blank_issues_enabled: false
 contact_links:
   - name: 🆘 GitHub Community Support
     url: https://github.com/orgs/community/discussions
-    about: Пожалуйста, задавайте и отвечайте на вопросы здесь.
+    about: Please ask and answer questions here.
+  - name: 📚 Documentation
+    url: https://github.com/your-username/bank-app#readme
+    about: Check our documentation first.
+  - name: 💬 Discord Community
+    url: https://discord.gg/your-invite-link
+    about: Join our Discord server for real-time help.
   - name: 📧 Email Support
-    url: mailto:support@yourdomain.com
-    about: Свяжитесь с нами по email для получения поддержки.
-  - name: 🔒 Security Issues
-    url: mailto:security@yourdomain.com
-    about: Сообщите о проблемах безопасности напрямую нашей команде.
+    url: mailto:support@bankapp.com
+    about: Contact us directly via email.

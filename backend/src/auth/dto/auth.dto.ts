@@ -1,24 +1,28 @@
 import { IsEmail, IsString, MinLength, IsOptional, IsPhoneNumber } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsStrongPassword } from '../../common/validators/strong-password.validator';
 
 export class RegisterDto {
   @ApiProperty({ example: 'john@example.com' })
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: 'password123', minLength: 6 })
+  @ApiProperty({ 
+    example: 'MySecure123!', 
+    description: 'Пароль должен содержать минимум 8 символов, включая заглавную букву, строчную букву, цифру и специальный символ',
+    minLength: 8 
+  })
   @IsString()
-  @MinLength(6)
+  @IsStrongPassword()
   password: string;
 
   @ApiProperty({ 
     example: '+79001234567', 
-    description: 'Номер телефона в российском формате (+7XXXXXXXXXX) - временно опциональный',
-    required: false
+    description: 'Номер телефона в российском формате (+7XXXXXXXXXX)',
+    required: true
   })
-  @IsOptional()
   @IsPhoneNumber('RU', { message: 'Номер телефона должен быть в российском формате (+7XXXXXXXXXX)' })
-  phoneNumber?: string;
+  phoneNumber: string;
 
   @ApiProperty({ example: 'John', required: false })
   @IsOptional()

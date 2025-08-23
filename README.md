@@ -1,190 +1,207 @@
 # 🏦 Bank App - Современное банковское приложение
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![NestJS](https://img.shields.io/badge/NestJS-10-red?style=for-the-badge&logo=nestjs)](https://nestjs.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
-[![Prisma](https://img.shields.io/badge/Prisma-ORM-orange?style=for-the-badge&logo=prisma)](https://www.prisma.io/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-14.0.3-black)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-18.2.0-blue)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-green)](https://nodejs.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-5.0-purple)](https://www.prisma.io/)
 
-Полнофункциональное банковское приложение с современным веб-интерфейсом и мощным API. Проект демонстрирует лучшие практики разработки fullstack приложений с использованием Next.js 14, NestJS и TypeScript.
+## 📱 О проекте
 
-## ✨ Особенности
+**Bank App** - это полнофункциональное банковское веб-приложение, построенное с использованием современных технологий. Приложение предоставляет пользователям возможность управлять счетами, картами, переводами и получать персональные финансовые рекомендации с помощью AI.
 
-### 🎯 Основной функционал
-- **Аутентификация и авторизация** с JWT токенами
-- **Управление счетами** и транзакциями
-- **Виртуальные карты** с возможностью создания и управления
-- **AI-помощник** для финансовых советов
-- **Уведомления в реальном времени** через WebSocket
-- **Мультиязычность** (Русский/Английский)
-- **Адаптивный дизайн** для всех устройств
+## ✨ Основные возможности
 
-### 🛠️ Технические особенности
-- **Frontend**: Next.js 14 с App Router, TypeScript, Tailwind CSS
-- **Backend**: NestJS с модульной архитектурой, Prisma ORM
-- **База данных**: PostgreSQL с автоматическими миграциями
-- **Аутентификация**: JWT с защищенными маршрутами
-- **WebSocket**: Уведомления в реальном времени
-- **Docker**: Готовая среда разработки
+### 🏠 Главная страница
+- **Универсальная навигация** с адаптивным дизайном
+- **Быстрый доступ** к основным функциям
+- **Адаптивный интерфейс** для всех устройств
 
-## 🚀 Быстрый старт
+### 💳 Управление картами
+- **Создание виртуальных карт** для онлайн-покупок
+- **Кастомизация дизайна** с множеством стилей
+- **Безопасное управление** картами
+
+### 📊 Финансовый обзор
+- **Аналитика расходов** по категориям
+- **Графики доходов и расходов** по дням
+- **Интерактивные диаграммы** с фильтрацией
+
+### 🤖 AI Финансовый ассистент
+- **Персональные финансовые советы**
+- **Анализ трат и прогнозы**
+- **Умные уведомления** и рекомендации
+- **Интеграция с целями накопления**
+
+### 💰 Управление счетами
+- **Мультивалютные счета**
+- **История транзакций**
+- **Переводы между пользователями**
+
+### 🎯 Цели накопления
+- **Создание финансовых целей**
+- **Отслеживание прогресса**
+- **Интеграция с AI ассистентом**
+
+## 🚀 Технологии
+
+### Frontend
+- **Next.js 14** - React фреймворк с App Router
+- **React 18** - с Suspense и Concurrent Features
+- **TypeScript** - типизированный JavaScript
+- **Tailwind CSS** - utility-first CSS фреймворк
+- **Framer Motion** - анимации и переходы
+- **Lucide React** - современные иконки
+
+### Backend
+- **Node.js** - серверная среда выполнения
+- **Express.js** - веб-фреймворк
+- **Prisma** - ORM для работы с базой данных
+- **PostgreSQL** - реляционная база данных
+- **JWT** - аутентификация и авторизация
+
+### Дополнительные технологии
+- **PWA** - Progressive Web App
+- **Responsive Design** - адаптивный дизайн
+- **Performance Optimization** - оптимизация производительности
+- **Caching System** - система кеширования
+
+## 📁 Структура проекта
+
+```
+bank-app/
+├── frontend/                 # Next.js приложение
+│   ├── src/
+│   │   ├── app/             # App Router страницы
+│   │   ├── components/      # React компоненты
+│   │   ├── hooks/          # Custom React хуки
+│   │   ├── lib/            # Утилиты и API
+│   │   ├── locales/        # Локализация (RU/EN)
+│   │   ├── services/       # Сервисы
+│   │   ├── styles/         # Глобальные стили
+│   │   └── types/          # TypeScript типы
+│   ├── public/             # Статические файлы
+│   └── package.json
+├── backend/                 # Node.js API сервер
+│   ├── src/
+│   │   ├── accounts/       # Модуль счетов
+│   │   ├── ai/             # AI сервисы
+│   │   ├── auth/           # Аутентификация
+│   │   ├── cards/          # Управление картами
+│   │   ├── categories/     # Категории транзакций
+│   │   ├── notifications/  # Уведомления
+│   │   ├── transactions/   # Транзакции
+│   │   └── users/          # Пользователи
+│   ├── prisma/             # Схема базы данных
+│   └── package.json
+└── README.md
+```
+
+## 🛠️ Установка и запуск
 
 ### Предварительные требования
-- **Node.js** 18+ 
-- **Docker** & **Docker Compose**
-- **npm** или **yarn**
+- Node.js 18+ 
+- PostgreSQL 12+
+- npm или yarn
 
-### Установка и запуск
-
-1. **Клонирование репозитория**
+### 1. Клонирование репозитория
 ```bash
 git clone https://github.com/your-username/bank-app.git
 cd bank-app
 ```
 
-2. **Установка зависимостей**
+### 2. Настройка Backend
 ```bash
+cd backend
 npm install
-```
-
-3. **Запуск базы данных**
-```bash
-npm run docker:up
-```
-
-4. **Настройка базы данных**
-```bash
-npm run db:generate
-npm run db:migrate
-```
-
-5. **Запуск в режиме разработки**
-```bash
+cp .env.example .env
+# Настройте переменные окружения в .env файле
+npm run prisma:generate
+npm run prisma:migrate
 npm run dev
 ```
 
-### 🌐 Доступные сервисы
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:4000
-- **PgAdmin**: http://localhost:5050 (admin@bank.com / admin)
-
-## 🏗️ Архитектура проекта
-
-### Frontend (Next.js + TypeScript)
-```
-frontend/
-├── src/
-│   ├── app/           # App Router страницы
-│   ├── components/    # React компоненты
-│   ├── hooks/         # Custom React hooks
-│   ├── lib/           # Утилиты и API клиент
-│   ├── locales/       # Мультиязычность
-│   └── types/         # TypeScript типы
-```
-
-**Технологии**: Next.js 14, TypeScript, Tailwind CSS, shadcn/ui, Radix UI
-
-### Backend (NestJS + TypeScript)
-```
-backend/
-├── src/
-│   ├── accounts/      # Управление счетами
-│   ├── auth/          # Аутентификация
-│   ├── cards/         # Виртуальные карты
-│   ├── transactions/  # Транзакции
-│   ├── users/         # Пользователи
-│   ├── ai/            # AI-помощник
-│   └── notifications/ # WebSocket уведомления
-```
-
-**Технологии**: NestJS, TypeScript, Prisma ORM, JWT, WebSocket
-
-### База данных
-- **СУБД**: PostgreSQL 15
-- **ORM**: Prisma с автоматическими миграциями
-- **Схема**: Нормализованная структура для банковских операций
-
-## 📱 Скриншоты приложения
-
-> *Скриншоты будут добавлены после первого релиза*
-
-## 🔧 Доступные команды
-
-### Основные команды
+### 3. Настройка Frontend
 ```bash
-npm run dev          # Запуск в режиме разработки
-npm run build        # Сборка для продакшена
-npm run start        # Запуск в продакшен режиме
+cd frontend
+npm install
+cp .env.example .env
+# Настройте переменные окружения в .env файле
+npm run dev
 ```
 
-### Docker команды
-```bash
-npm run docker:up    # Запуск Docker контейнеров
-npm run docker:down  # Остановка Docker контейнеров
-npm run docker:build # Сборка Docker образов
+### 4. Открытие приложения
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:4000
+
+## 🔧 Переменные окружения
+
+### Backend (.env)
+```env
+DATABASE_URL="postgresql://username:password@localhost:5432/bank_app"
+JWT_SECRET="your-jwt-secret"
+PORT=4000
+NODE_ENV="development"
 ```
 
-### База данных
-```bash
-npm run db:migrate   # Применение миграций БД
-npm run db:generate  # Генерация Prisma клиента
-npm run db:studio    # Запуск Prisma Studio
+### Frontend (.env)
+```env
+NEXT_PUBLIC_API_URL="http://localhost:4000"
+NEXT_PUBLIC_APP_NAME="Bank App"
 ```
 
-## 🌟 Дорожная карта разработки
+## 📱 PWA возможности
 
-### ✅ Этап 1: MVP (Завершен)
-- [x] Структура проекта и базовая архитектура
-- [x] Система аутентификации
-- [x] Управление пользователями
-- [x] Базовые банковские операции
-- [x] Адаптивный UI
+Приложение поддерживает PWA функциональность:
+- **Офлайн режим** с кешированием
+- **Установка на устройство**
+- **Push уведомления**
+- **Быстрый доступ** к основным функциям
 
-### 🚧 Этап 2: Расширенный функционал (В разработке)
-- [x] Виртуальные карты
-- [x] AI-помощник
-- [x] Уведомления в реальном времени
-- [x] Мультиязычность
-- [ ] Расширенная аналитика
-- [ ] Экспорт данных
+## 🎨 Дизайн и UX
 
-### 📋 Этап 3: Продвинутые возможности (Планируется)
-- [ ] Мобильное приложение (React Native)
-- [ ] Интеграция с внешними API
-- [ ] Расширенная безопасность
-- [ ] Тестирование и CI/CD
+- **Современный Material Design 3**
+- **Адаптивный интерфейс** для всех устройств
+- **Темная и светлая темы**
+- **Плавные анимации** и переходы
+- **Интуитивная навигация**
+
+## 🚀 Производительность
+
+- **Оптимизированная загрузка** с Suspense
+- **Ленивая загрузка** компонентов
+- **Умное кеширование** данных
+- **Скелетоны загрузки** для лучшего UX
+- **Оптимизированные изображения**
 
 ## 🤝 Вклад в проект
 
-Мы приветствуем вклад в развитие проекта! Пожалуйста, ознакомьтесь с нашими [правилами для контрибьюторов](CONTRIBUTING.md).
+Мы приветствуем вклад в развитие проекта! Пожалуйста:
 
-### Как внести вклад
-1. Форкните репозиторий
-2. Создайте ветку для новой функции (`git checkout -b feature/amazing-feature`)
-3. Зафиксируйте изменения (`git commit -m 'Add amazing feature'`)
-4. Отправьте в ветку (`git push origin feature/amazing-feature`)
+1. Fork репозитория
+2. Создайте feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit изменения (`git commit -m 'Add amazing feature'`)
+4. Push в branch (`git push origin feature/amazing-feature`)
 5. Откройте Pull Request
 
 ## 📄 Лицензия
 
 Этот проект распространяется под лицензией MIT. См. файл [LICENSE](LICENSE) для получения дополнительной информации.
 
-## 📞 Контакты
+## 📞 Поддержка
 
-- **Автор**: [Ваше имя]
-- **GitHub**: [@your-username](https://github.com/your-username)
-- **Email**: your.email@example.com
+Если у вас есть вопросы или предложения:
+- Создайте Issue в GitHub
+- Напишите на email: support@bankapp.com
 
 ## 🙏 Благодарности
 
-- [Next.js](https://nextjs.org/) - React фреймворк
-- [NestJS](https://nestjs.com/) - Node.js фреймворк
-- [Prisma](https://www.prisma.io/) - ORM для Node.js
-- [Tailwind CSS](https://tailwindcss.com/) - CSS фреймворк
-- [shadcn/ui](https://ui.shadcn.com/) - UI компоненты
+- **Next.js команде** за отличный фреймворк
+- **Tailwind CSS** за utility-first подход
+- **Prisma** за современный ORM
+- **Сообществу** за вклад в развитие
 
 ---
 
-⭐ Если проект вам понравился, поставьте звездочку!
+**Bank App** - Ваш надежный финансовый помощник! 🚀💰
 

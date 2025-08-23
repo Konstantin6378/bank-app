@@ -6,6 +6,7 @@ import { Label } from './label'
 import { cn } from '@/lib/utils'
 
 interface PhoneInputProps {
+  id?: string
   value?: string
   onChange: (value: string) => void
   placeholder?: string
@@ -22,7 +23,8 @@ export function PhoneInput({
   className,
   label,
   error,
-  disabled = false
+  disabled = false,
+  id
 }: PhoneInputProps) {
   const [digits, setDigits] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -32,7 +34,7 @@ export function PhoneInput({
     if (value && value.startsWith('+7') && value.length > 2) {
       const newDigits = value.slice(2).replace(/\D/g, '')
       setDigits(newDigits)
-    } else {
+    } else if (value === '+7' || value === '') {
       setDigits('')
     }
   }, [value])
@@ -46,48 +48,37 @@ export function PhoneInput({
     return `+7 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 8)}-${digits.slice(8, 10)}`
   }
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = e.target.value
+    
+    // Если пользователь вводит номер, начинающийся с +7, убираем его
+    let cleanValue = inputValue
+    if (inputValue.startsWith('+7')) {
+      cleanValue = inputValue.slice(2)
+    }
+    
+    // Извлекаем только цифры из очищенного значения
+    const newDigits = cleanValue.replace(/\D/g, '')
+    
+    // Ограничиваем до 10 цифр (российский номер без +7)
+    const limitedDigits = newDigits.slice(0, 10)
+    
+    setDigits(limitedDigits)
+    
+    if (limitedDigits.length > 0) {
+      onChange(`+7${limitedDigits}`)
+    } else {
+      onChange('+7')
+    }
+  }
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Разрешаем только цифры, backspace, delete, стрелки, Tab и Enter
-    if (!/[\d\b\ArrowLeft\ArrowRight\Delete\t\n]/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+    // Разрешаем навигационные клавиши
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter']
+    
+    // Разрешаем цифры и специальные клавиши
+    if (!/^\d$/.test(e.key) && !allowedKeys.includes(e.key) && !e.ctrlKey && !e.metaKey) {
       e.preventDefault()
-    }
-
-    // Обработка ввода цифр
-    if (/^\d$/.test(e.key)) {
-      e.preventDefault()
-      if (digits.length < 10) {
-        const newDigits = digits + e.key
-        setDigits(newDigits)
-        onChange(`+7${newDigits}`)
-      }
-    }
-
-    // Обработка Backspace
-    if (e.key === 'Backspace') {
-      e.preventDefault()
-      if (digits.length > 0) {
-        const newDigits = digits.slice(0, -1)
-        setDigits(newDigits)
-        if (newDigits.length > 0) {
-          onChange(`+7${newDigits}`)
-        } else {
-          onChange('+7')
-        }
-      }
-    }
-
-    // Обработка Delete
-    if (e.key === 'Delete') {
-      e.preventDefault()
-      if (digits.length > 0) {
-        const newDigits = digits.slice(0, -1)
-        setDigits(newDigits)
-        if (newDigits.length > 0) {
-          onChange(`+7${newDigits}`)
-        } else {
-          onChange('+7')
-        }
-      }
     }
   }
 
@@ -103,14 +94,18 @@ export function PhoneInput({
   }
 
   const handleFocus = () => {
-    // При фокусе ничего не делаем, просто показываем текущее значение
+    // При фокусе устанавливаем курсор в конец номера
+    if (inputRef.current) {
+      const length = inputRef.current.value.length
+      inputRef.current.setSelectionRange(length, length)
+    }
   }
 
   const handleBlur = () => {
     // При потере фокуса, если номер неполный, очищаем поле
     if (digits.length < 3) {
       setDigits('')
-      onChange('')
+      onChange('+7')
     }
   }
 
@@ -123,10 +118,13 @@ export function PhoneInput({
       )}
       <Input
         ref={inputRef}
-        id="phone-input"
+        id={id || "phone-input"}
+        name="phone"
         type="tel"
+        inputMode="numeric"
+        pattern="[0-9+\-\(\)\s]*"
         value={formatDisplayValue(digits)}
-        onChange={() => {}} // Отключаем onChange, используем только onKeyDown
+        onChange={handleInputChange}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
         onFocus={handleFocus}
@@ -137,7 +135,11 @@ export function PhoneInput({
           'font-mono',
           error && 'border-red-500 focus:border-red-500 focus:ring-red-500'
         )}
-        readOnly // Делаем поле только для чтения, управляем через клавиатуру
+        autoComplete="tel"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        data-form-type="phone"
       />
       {error && (
         <p className="text-sm text-red-500">{error}</p>

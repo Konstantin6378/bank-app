@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест PWA функциональности</title>
+    <meta name="theme-color" content="#1f2937">
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: #f9fafb;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #60a5fa;
+        }
+        
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .test-section h3 {
+            color: #10b981;
+            margin-bottom: 15px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+        
+        .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+        
+        .status.warning {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .feature-list li.disabled::before {
+            content: "✗";
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Тест PWA функциональности</h1>
+        
+        <div class="test-section">
+            <h3>📱 Установка PWA</h3>
+            <div id="install-status" class="status warning">
+                Проверяем возможность установки...
+            </div>
+            <button id="install-button" class="button" style="display: none;">
+                Установить приложение
+            </button>
+            <button id="uninstall-button" class="button" style="display: none;">
+                Удалить приложение
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔔 Push-уведомления</h3>
+            <div id="notification-status" class="status warning">
+                Проверяем разрешения...
+            </div>
+            <button id="request-permission" class="button">
+                Запросить разрешение
+            </button>
+            <button id="test-notification" class="button" disabled>
+                Тест уведомления
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h3>💾 Service Worker</h3>
+            <div id="sw-status" class="status warning">
+                Проверяем Service Worker...
+            </div>
+            <button id="register-sw" class="button">
+                Зарегистрировать SW
+            </button>
+            <button id="unregister-sw" class="button">
+                Удалить SW
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Кеширование</h3>
+            <div id="cache-status" class="status warning">
+                Проверяем кеш...
+            </div>
+            <button id="clear-cache" class="button">
+                Очистить кеш
+            </button>
+            <button id="check-cache" class="button">
+                Проверить кеш
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🌐 Офлайн режим</h3>
+            <div id="offline-status" class="status warning">
+                Проверяем офлайн режим...
+            </div>
+            <button id="test-offline" class="button">
+                Тест офлайн
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Результаты проверки</h3>
+            <ul id="feature-list" class="feature-list">
+                <li>PWA установка</li>
+                <li>Push-уведомления</li>
+                <li>Service Worker</li>
+                <li>Кеширование</li>
+                <li>Офлайн режим</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let deferredPrompt;
+        let isInstalled = false;
+        
+        // Проверяем PWA функциональность при загрузке
+        window.addEventListener('load', () => {
+            checkPWASupport();
+            checkInstallStatus();
+            checkNotificationPermission();
+            checkServiceWorker();
+            checkCache();
+            checkOfflineSupport();
+        });
+        
+        // Слушаем событие beforeinstallprompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallButton();
+        });
+        
+        // Слушаем событие appinstalled
+        window.addEventListener('appinstalled', () => {
+            isInstalled = true;
+            hideInstallButton();
+            updateInstallStatus('Приложение установлено!', 'success');
+            updateFeatureStatus(0, true);
+        });
+        
+        function checkPWASupport() {
+            const isSupported = 'serviceWorker' in navigator && 'PushManager' in window;
+            if (!isSupported) {
+                updateInstallStatus('PWA не поддерживается в этом браузере', 'error');
+            }
+        }
+        
+        function checkInstallStatus() {
+            if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+                isInstalled = true;
+                updateInstallStatus('Приложение уже установлено', 'success');
+                showUninstallButton();
+                updateFeatureStatus(0, true);
+            }
+        }
+        
+        function checkNotificationPermission() {
+            if (!('Notification' in window)) {
+                updateNotificationStatus('Уведомления не поддерживаются', 'error');
+                return;
+            }
+            
+            switch (Notification.permission) {
+                case 'granted':
+                    updateNotificationStatus('Разрешение получено', 'success');
+                    enableTestNotification();
+                    updateFeatureStatus(1, true);
+                    break;
+                case 'denied':
+                    updateNotificationStatus('Разрешение отклонено', 'error');
+                    updateFeatureStatus(1, false);
+                    break;
+                default:
+                    updateNotificationStatus('Разрешение не запрошено', 'warning');
+                    updateFeatureStatus(1, false);
+            }
+        }
+        
+        function checkServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistration().then(registration => {
+                    if (registration) {
+                        updateSWStatus('Service Worker зарегистрирован', 'success');
+                        updateFeatureStatus(2, true);
+                    } else {
+                        updateSWStatus('Service Worker не зарегистрирован', 'warning');
+                        updateFeatureStatus(2, false);
+                    }
+                });
+            } else {
+                updateSWStatus('Service Worker не поддерживается', 'error');
+                updateFeatureStatus(2, false);
+            }
+        }
+        
+        function checkCache() {
+            if ('caches' in window) {
+                updateCacheStatus('Кеширование поддерживается', 'success');
+                updateFeatureStatus(3, true);
+            } else {
+                updateCacheStatus('Кеширование не поддерживается', 'error');
+                updateFeatureStatus(3, false);
+            }
+        }
+        
+        function checkOfflineSupport() {
+            if ('onLine' in navigator) {
+                updateOfflineStatus('Офлайн режим поддерживается', 'success');
+                updateFeatureStatus(4, true);
+            } else {
+                updateOfflineStatus('Офлайн режим не поддерживается', 'error');
+                updateFeatureStatus(4, false);
+            }
+        }
+        
+        function showInstallButton() {
+            document.getElementById('install-button').style.display = 'inline-block';
+            updateInstallStatus('Приложение готово к установке', 'success');
+        }
+        
+        function hideInstallButton() {
+            document.getElementById('install-button').style.display = 'none';
+        }
+        
+        function showUninstallButton() {
+            document.getElementById('uninstall-button').style.display = 'inline-block';
+        }
+        
+        function updateInstallStatus(message, type) {
+            const status = document.getElementById('install-status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function updateNotificationStatus(message, type) {
+            const status = document.getElementById('notification-status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function updateSWStatus(message, type) {
+            const status = document.getElementById('sw-status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function updateCacheStatus(message, type) {
+            const status = document.getElementById('cache-status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function updateOfflineStatus(message, type) {
+            const status = document.getElementById('offline-status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        function updateFeatureStatus(index, enabled) {
+            const list = document.getElementById('feature-list');
+            const items = list.getElementsByTagName('li');
+            if (items[index]) {
+                items[index].classList.toggle('disabled', !enabled);
+            }
+        }
+        
+        function enableTestNotification() {
+            document.getElementById('test-notification').disabled = false;
+        }
+        
+        // Обработчики кнопок
+        document.getElementById('install-button').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    console.log('Пользователь принял установку');
+                } else {
+                    console.log('Пользователь отклонил установку');
+                }
+                deferredPrompt = null;
+            }
+        });
+        
+        document.getElementById('request-permission').addEventListener('click', async () => {
+            try {
+                const permission = await Notification.requestPermission();
+                checkNotificationPermission();
+            } catch (error) {
+                console.error('Ошибка запроса разрешения:', error);
+            }
+        });
+        
+        document.getElementById('test-notification').addEventListener('click', () => {
+            if (Notification.permission === 'granted') {
+                new Notification('Тест PWA', {
+                    body: 'Это тестовое уведомление от PWA',
+                    icon: '/favicon.ico'
+                });
+            }
+        });
+        
+        document.getElementById('register-sw').addEventListener('click', async () => {
+            try {
+                if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    console.log('Service Worker зарегистрирован:', registration);
+                    checkServiceWorker();
+                }
+            } catch (error) {
+                console.error('Ошибка регистрации Service Worker:', error);
+            }
+        });
+        
+        document.getElementById('unregister-sw').addEventListener('click', async () => {
+            try {
+                const registration = await navigator.serviceWorker.getRegistration();
+                if (registration) {
+                    await registration.unregister();
+                    console.log('Service Worker удален');
+                    checkServiceWorker();
+                }
+            } catch (error) {
+                console.error('Ошибка удаления Service Worker:', error);
+            }
+        });
+        
+        document.getElementById('clear-cache').addEventListener('click', async () => {
+            try {
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(cacheNames.map(name => caches.delete(name)));
+                    console.log('Кеш очищен');
+                    updateCacheStatus('Кеш очищен', 'success');
+                }
+            } catch (error) {
+                console.error('Ошибка очистки кеша:', error);
+            }
+        });
+        
+        document.getElementById('check-cache').addEventListener('click', async () => {
+            try {
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    console.log('Доступные кеши:', cacheNames);
+                    updateCacheStatus(`Найдено кешей: ${cacheNames.length}`, 'success');
+                }
+            } catch (error) {
+                console.error('Ошибка проверки кеша:', error);
+            }
+        });
+        
+        document.getElementById('test-offline').addEventListener('click', () => {
+            if (navigator.onLine) {
+                updateOfflineStatus('Сейчас онлайн. Отключите интернет для теста', 'warning');
+            } else {
+                updateOfflineStatus('Сейчас офлайн. PWA должен работать', 'success');
+            }
+        });
+        
+        // Слушаем изменения состояния сети
+        window.addEventListener('online', () => {
+            updateOfflineStatus('Соединение восстановлено', 'success');
+        });
+        
+        window.addEventListener('offline', () => {
+            updateOfflineStatus('Соединение потеряно. Офлайн режим активен', 'warning');
+        });
+    </script>
+</body>
+</html>
+
+
+

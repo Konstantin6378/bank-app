@@ -26,7 +26,8 @@ import {
   Edit,
   Lock,
   Eye,
-  EyeOff
+  EyeOff,
+  Settings
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useTranslation } from '@/locales'
@@ -35,6 +36,10 @@ import { usersAPI } from '@/lib/api'
 import { PhoneInput } from '@/components/ui/phone-input'
 import { PhoneNumberRequired } from './phone-number-required'
 import { usePhoneNumberGuard } from '@/hooks/usePhoneNumberGuard'
+import { useToast } from '@/components/ui/toast'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { LanguageToggle } from '@/components/ui/language-toggle'
+import { accountsAPI } from '@/lib/api'
 
 interface UserStats {
   transactionCount: number
@@ -49,6 +54,7 @@ interface UserProfile {
   lastName: string
   phoneNumber: string
   balance: number
+  totalBalance?: number // Общий баланс всех счетов
   createdAt: string
   updatedAt: string
   stats?: UserStats
@@ -59,6 +65,7 @@ export function UserProfile() {
   const { language } = useLanguage()
   const { t } = useTranslation(language)
   const { isChecking, hasPhoneNumber } = usePhoneNumberGuard()
+  const { addToast, ToastContainer } = useToast()
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
@@ -93,6 +100,15 @@ export function UserProfile() {
       const profileData = await usersAPI.getProfile()
       const statsData = await usersAPI.getStats()
       
+      // Загружаем общий баланс всех счетов
+      let totalBalance = profileData.balance // По умолчанию используем основной баланс
+      try {
+        const totalBalanceData = await accountsAPI.getTotalBalance()
+        totalBalance = totalBalanceData.totalBalance
+      } catch (error) {
+        console.log('Could not load total balance, using default:', error)
+      }
+      
       // Проверяем, есть ли номер телефона
       if (!profileData.phoneNumber) {
         // setShowPhoneNumberRequired(true) // This line is removed as per the new_code
@@ -103,6 +119,7 @@ export function UserProfile() {
         firstName: profileData.firstName || '',
         lastName: profileData.lastName || '',
         phoneNumber: profileData.phoneNumber || '',
+        totalBalance: totalBalance,
         stats: statsData.stats 
       })
       setEditFormData({
@@ -128,8 +145,15 @@ export function UserProfile() {
       await usersAPI.updateProfile(editFormData)
       await loadProfile()
       setIsEditDialogOpen(false)
-    } catch (error) {
+      
+      // Показываем уведомление об успехе
+      addToast('success', 'Профиль обновлен', 'Данные профиля успешно сохранены', 3000)
+    } catch (error: any) {
       console.error('Error updating profile:', error)
+      
+      // Показываем уведомление об ошибке
+      const errorMessage = error.response?.data?.message || 'Ошибка при обновлении профиля'
+      addToast('error', 'Ошибка', errorMessage, 5000)
     } finally {
       setIsUpdating(false)
     }
@@ -137,7 +161,7 @@ export function UserProfile() {
 
   const handleChangePassword = async () => {
     if (passwordFormData.newPassword !== passwordFormData.confirmPassword) {
-      alert(t('profile.passwordsDoNotMatch'))
+      addToast('error', 'Ошибка', 'Пароли не совпадают', 5000)
       return
     }
 
@@ -153,10 +177,15 @@ export function UserProfile() {
         newPassword: '',
         confirmPassword: '',
       })
-      alert(t('profile.passwordChanged'))
-    } catch (error) {
+      
+      // Показываем уведомление об успехе
+      addToast('success', 'Пароль изменен', 'Пароль успешно обновлен', 3000)
+    } catch (error: any) {
       console.error('Error changing password:', error)
-      alert(t('profile.passwordChangeError'))
+      
+      // Показываем уведомление об ошибке
+      const errorMessage = error.response?.data?.message || 'Ошибка при смене пароля'
+      addToast('error', 'Ошибка', errorMessage, 5000)
     } finally {
       setIsChangingPassword(false)
     }
@@ -196,14 +225,7 @@ export function UserProfile() {
     return (
       <div className="container mx-auto px-4 py-8">
         <PhoneNumberRequired onPhoneNumberAdded={() => {
-          // Обновляем локальное состояние профиля
-          if (profile) {
-            setProfile({
-              ...profile,
-              phoneNumber: profile.phoneNumber || ''
-            })
-          }
-          // Перезагружаем профиль
+          // Перезагружаем профиль для получения обновленных данных
           loadProfile()
         }} />
       </div>
@@ -277,11 +299,16 @@ export function UserProfile() {
                 <TrendingUp className="h-5 w-5 text-gray-500" />
                 <div>
                   <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {t('profile.balance')}
+                    Общий баланс всех счетов
                   </Label>
                   <p className="text-2xl font-bold text-green-600">
-                    ${profile?.balance?.toFixed(2) || '0.00'}
+                    ${profile?.totalBalance?.toFixed(2) || profile?.balance?.toFixed(2) || '0.00'}
                   </p>
+                  {profile?.totalBalance && profile.totalBalance !== profile.balance && (
+                    <p className="text-sm text-gray-500">
+                      Основной счет: ${profile.balance?.toFixed(2) || '0.00'}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -343,6 +370,7 @@ export function UserProfile() {
                   <div>
                     <Label htmlFor="edit-phoneNumber">{t('profile.phoneNumber')}</Label>
                     <PhoneInput
+                      id="edit-phoneNumber"
                       value={editFormData.phoneNumber}
                       onChange={(value) => setEditFormData({ ...editFormData, phoneNumber: value })}
                       label=""
@@ -469,6 +497,52 @@ export function UserProfile() {
         </CardContent>
       </Card>
 
+      {/* Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Settings className="h-6 w-6 text-blue-600" />
+            <span>Настройки</span>
+          </CardTitle>
+          <CardDescription>
+            Настройте тему, язык и другие параметры приложения
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Theme Settings */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Тема оформления
+                  </Label>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Выберите светлую или темную тему
+                  </p>
+                </div>
+                <ThemeToggle />
+              </div>
+            </div>
+
+            {/* Language Settings */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Язык интерфейса
+                  </Label>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Выберите предпочитаемый язык
+                  </p>
+                </div>
+                <LanguageToggle />
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Statistics */}
       {profile?.stats && (
         <Card>
@@ -496,6 +570,9 @@ export function UserProfile() {
           </CardContent>
         </Card>
       )}
+      
+      {/* Toast Container */}
+      <ToastContainer />
     </div>
   )
 }

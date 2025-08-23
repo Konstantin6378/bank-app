@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Банковское приложение - Офлайн</title>
+    <meta name="theme-color" content="#1f2937">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .offline-container {
+            text-align: center;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .offline-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(239, 68, 68, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #f9fafb;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #d1d5db;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .features {
+            text-align: left;
+            margin: 32px 0;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .features h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #60a5fa;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .retry-button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .retry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .retry-button:active {
+            transform: translateY(0);
+        }
+        
+        .status {
+            margin-top: 24px;
+            padding: 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            color: #10b981;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 640px) {
+            .offline-container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .offline-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-icon">
+            📶
+        </div>
+        
+        <h1>Нет соединения с интернетом</h1>
+        <p class="subtitle">
+            Похоже, что у вас нет подключения к интернету. 
+            Не волнуйтесь, некоторые функции приложения доступны офлайн.
+        </p>
+        
+        <div class="features">
+            <h3>Что доступно офлайн:</h3>
+            <ul class="feature-list">
+                <li>Просмотр сохраненных данных</li>
+                <li>Базовая навигация по приложению</li>
+                <li>Кешированные страницы</li>
+                <li>Локальные настройки</li>
+            </ul>
+        </div>
+        
+        <button class="retry-button" onclick="retryConnection()">
+            Попробовать снова
+        </button>
+        
+        <div class="status" id="status">
+            Проверяем соединение...
+        </div>
+    </div>
+
+    <script>
+        // Проверяем соединение при загрузке
+        window.addEventListener('load', checkConnection);
+        
+        // Проверяем соединение каждые 5 секунд
+        setInterval(checkConnection, 5000);
+        
+        function checkConnection() {
+            const statusElement = document.getElementById('status');
+            
+            if (navigator.onLine) {
+                statusElement.textContent = 'Соединение восстановлено! Перенаправляем...';
+                statusElement.style.background = 'rgba(16, 185, 129, 0.1)';
+                statusElement.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+                statusElement.style.color = '#10b981';
+                
+                // Перенаправляем на главную страницу через 2 секунды
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            } else {
+                statusElement.textContent = 'Соединение отсутствует. Проверьте подключение к интернету.';
+                statusElement.style.background = 'rgba(239, 68, 68, 0.1)';
+                statusElement.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                statusElement.style.color = '#ef4444';
+            }
+        }
+        
+        function retryConnection() {
+            const statusElement = document.getElementById('status');
+            statusElement.textContent = 'Проверяем соединение...';
+            statusElement.style.background = 'rgba(59, 130, 246, 0.1)';
+            statusElement.style.borderColor = 'rgba(59, 130, 246, 0.3)';
+            statusElement.style.color = '#3b82f6';
+            
+            // Принудительно проверяем соединение
+            checkConnection();
+        }
+        
+        // Слушаем события изменения состояния сети
+        window.addEventListener('online', () => {
+            checkConnection();
+        });
+        
+        window.addEventListener('offline', () => {
+            checkConnection();
+        });
+    </script>
+</body>
+</html>
+
+
+

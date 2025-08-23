@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест поиска пользователей</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        input { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 3px; width: 200px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Тест поиска пользователей для диагностики перевода</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Инструкции:</h3>
+        <ol>
+            <li>Убедитесь, что вы залогинены в основном приложении</li>
+            <li>Откройте консоль браузера (F12 → Console)</li>
+            <li>Нажмите кнопки для тестирования</li>
+            <li>Посмотрите результаты в консоли</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>🔍 Проверка localStorage</h3>
+        <button onclick="checkLocalStorage()">Проверить localStorage</button>
+        <div id="localStorageResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📱 Поиск по номеру телефона</h3>
+        <input type="tel" id="phoneInput" placeholder="Введите номер телефона" value="9991234567">
+        <button onclick="searchByPhone()">Найти по телефону</button>
+        <div id="phoneSearchResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📧 Поиск по email</h3>
+        <input type="email" id="emailInput" placeholder="Введите email" value="test@example.com">
+        <button onclick="searchByEmail()">Найти по email</button>
+        <div id="emailSearchResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>👤 Ваш профиль</h3>
+        <button onclick="getMyProfile()">Получить мой профиль</button>
+        <div id="profileResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>💳 Ваши счета</h3>
+        <button onclick="getMyAccounts()">Получить мои счета</button>
+        <div id="accountsResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>➕ Создать тестового пользователя</h3>
+        <button onclick="createTestUser()">Создать тестового пользователя</button>
+        <div id="createUserResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://192.168.2.4:4000';
+
+        function checkLocalStorage() {
+            console.log('🔍 === CHECKING LOCALSTORAGE ===');
+            
+            const token = localStorage.getItem('accessToken');
+            const user = localStorage.getItem('user');
+            
+            console.log('Token exists:', !!token);
+            console.log('User exists:', !!user);
+            
+            if (token) {
+                console.log('Token preview:', `${token.substring(0, 20)}...`);
+                console.log('Token length:', token.length);
+            }
+            
+            if (user) {
+                try {
+                    const userData = JSON.parse(user);
+                    console.log('User data:', userData);
+                } catch (e) {
+                    console.error('Error parsing user data:', e);
+                }
+            }
+            
+            const resultDiv = document.getElementById('localStorageResult');
+            if (token && user) {
+                resultDiv.innerHTML = '<div class="success">✅ Токен и данные пользователя найдены</div>';
+            } else {
+                resultDiv.innerHTML = '<div class="error">❌ Токен или данные пользователя отсутствуют</div>';
+            }
+            
+            console.log('🔍 === LOCALSTORAGE CHECK COMPLETED ===');
+        }
+
+        async function searchByPhone() {
+            const phone = document.getElementById('phoneInput').value;
+            if (!phone) {
+                alert('Введите номер телефона');
+                return;
+            }
+
+            console.log('📱 === SEARCHING BY PHONE ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                alert('Токен не найден. Войдите в аккаунт.');
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/accounts/search/phone/${phone}`, { headers });
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Phone search result:', data);
+                    
+                    const resultDiv = document.getElementById('phoneSearchResult');
+                    if (data.length > 0) {
+                        resultDiv.innerHTML = `<div class="success">✅ Найден пользователь: ${data[0].user?.email || 'Email не указан'}</div>`;
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">❌ Пользователь с таким номером телефона не найден</div>';
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.log('Phone search error:', errorText);
+                    document.getElementById('phoneSearchResult').innerHTML = `<div class="error">❌ Ошибка поиска: ${response.status}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ Phone search failed:', error);
+                document.getElementById('phoneSearchResult').innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+            }
+            
+            console.log('📱 === PHONE SEARCH COMPLETED ===');
+        }
+
+        async function searchByEmail() {
+            const email = document.getElementById('emailInput').value;
+            if (!email) {
+                alert('Введите email');
+                return;
+            }
+
+            console.log('📧 === SEARCHING BY EMAIL ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                alert('Токен не найден. Войдите в аккаунт.');
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/accounts/search/email/${email}`, { headers });
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Email search result:', data);
+                    
+                    const resultDiv = document.getElementById('emailSearchResult');
+                    if (data.length > 0) {
+                        resultDiv.innerHTML = `<div class="success">✅ Найден пользователь: ${data[0].user?.phoneNumber || 'Телефон не указан'}</div>`;
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">❌ Пользователь с таким email не найден</div>';
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.log('Email search error:', errorText);
+                    document.getElementById('emailSearchResult').innerHTML = `<div class="error">❌ Ошибка поиска: ${response.status}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ Email search failed:', error);
+                document.getElementById('emailSearchResult').innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+            }
+            
+            console.log('📧 === EMAIL SEARCH COMPLETED ===');
+        }
+
+        async function getMyProfile() {
+            console.log('👤 === GETTING MY PROFILE ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                alert('Токен не найден. Войдите в аккаунт.');
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, { headers });
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('My profile:', data);
+                    
+                    const resultDiv = document.getElementById('profileResult');
+                    resultDiv.innerHTML = `<div class="success">✅ Мой профиль: ${data.email} | Телефон: ${data.phoneNumber || 'Не указан'}</div>`;
+                } else {
+                    const errorText = await response.text();
+                    console.log('Get profile error:', errorText);
+                    document.getElementById('profileResult').innerHTML = `<div class="error">❌ Ошибка получения профиля: ${response.status}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ Get profile failed:', error);
+                document.getElementById('profileResult').innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+            }
+            
+            console.log('👤 === GET PROFILE COMPLETED ===');
+        }
+
+        async function getMyAccounts() {
+            console.log('💳 === GETTING MY ACCOUNTS ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                alert('Токен не найден. Войдите в аккаунт.');
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/accounts`, { headers });
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('My accounts:', data);
+                    
+                    const resultDiv = document.getElementById('accountsResult');
+                    if (data.length > 0) {
+                        resultDiv.innerHTML = `<div class="success">✅ Найдено счетов: ${data.length} | Первый счет: ${data[0].accountNumber}</div>`;
+                    } else {
+                        resultDiv.innerHTML = '<div class="error">❌ У вас нет счетов</div>';
+                    }
+                } else {
+                    const errorText = await response.text();
+                    console.log('Get accounts error:', errorText);
+                    document.getElementById('accountsResult').innerHTML = `<div class="error">❌ Ошибка получения счетов: ${response.status}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ Get accounts failed:', error);
+                document.getElementById('accountsResult').innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+            }
+            
+            console.log('💳 === GET ACCOUNTS COMPLETED ===');
+        }
+
+        async function createTestUser() {
+            console.log('➕ === CREATING TEST USER ===');
+            
+            const token = localStorage.getItem('accessToken');
+            if (!token) {
+                alert('Токен не найден. Войдите в аккаунт.');
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            };
+
+            try {
+                const testUserData = {
+                    email: 'test-receiver@example.com',
+                    password: 'TestPassword123!',
+                    phoneNumber: '9991234567',
+                    firstName: 'Test',
+                    lastName: 'Receiver'
+                };
+
+                console.log('Creating test user:', testUserData);
+                
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(testUserData)
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Test user created:', data);
+                    document.getElementById('createUserResult').innerHTML = '<div class="success">✅ Тестовый пользователь создан успешно!</div>';
+                } else {
+                    const errorText = await response.text();
+                    console.log('Create user error:', errorText);
+                    document.getElementById('createUserResult').innerHTML = `<div class="error">❌ Ошибка создания: ${response.status} - ${errorText}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ Create test user failed:', error);
+                document.getElementById('createUserResult').innerHTML = `<div class="error">❌ Ошибка: ${error.message}</div>`;
+            }
+            
+            console.log('➕ === CREATE TEST USER COMPLETED ===');
+        }
+
+        // Автоматическая проверка при загрузке
+        window.addEventListener('load', () => {
+            console.log('🚀 User search test page loaded');
+            checkLocalStorage();
+        });
+    </script>
+</body>
+</html>
+
